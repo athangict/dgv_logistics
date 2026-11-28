@@ -1,0 +1,118 @@
+<?php
+/**
+ * Enhanced Form Validation for Tour/MasteractionController/addactivityAction
+ */
+?>
+<form id="form" method="post" action="<?php echo $this->url('bill', array('action' => 'addbill')); ?>" enctype="multipart/form-data">
+    <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+        <input type="hidden" name="id" id="id" value="<?php echo $inv_id; ?>" />
+        <h4 class="modal-title"> <i class="fa fa-asterisk"></i>Add Details </h4>
+    </div>
+    <div class="modal-body">
+        <div class="panel panel-default">                       
+            <div class="panel-body">   
+                <div class="row">
+                    <div  class="col-lg-3 form-group">
+                        <label for="date" class="control-label">Date</label>
+                        <div class="date input-group" id="date-group" data-date="<?php echo date('Y-m-d'); ?>" data-date-format="yyyy-mm-dd" >
+                            <input class="form-control" name="date" id="date" type="text" placeholder="Date" value="<?php echo date('Y-m-d'); ?>" readonly >
+                            <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
+                        </div>
+                    </div>
+                    <div class="form-group col-lg-3">
+                        <label for="location" class="control-label">Location<span style="color:red;">*</span></label>
+                        <select id="location" name="location" class="form-control">
+                            <option value=""></option>
+                            <?php foreach ($regions as $region): ?>
+                                <optgroup label="<?php echo $region['region']; ?>">
+                                    <?php  
+                                        $locations = $locationObj->get(['region' => $region['id']]);
+                                        foreach ($locations as $location):
+                                            $selected_act = ($location['id'] == $user_loc['admin_location']) ? 'selected' : '';
+                                    ?>
+                                    <option value="<?php echo $location['id']; ?>" <?php echo $selected_act; ?>>
+                                        <?php echo $location['location']; ?>
+                                    </option>
+                                    <?php endforeach; ?>
+                                </optgroup>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="form-group col-lg-3">
+                        <label for="client" class="control-label">Client Name<span style="color:red;">*</span></label>
+                        <select id="client" name="client" class="form-control">
+                            <option value=""></option>
+                            <?php foreach ($client as $clients): ?>
+                                <option value="<?php echo $clients['id']; ?>">
+                                    <?php echo $clients['name']; ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="form-group col-lg-3">
+                        <label for="quotation_no" class="control-label">Quotation Number<span style="color:red;">*</span></label>
+                        <select id="quotation_no" name="quotation_no" class="form-control">
+                            <option value="0">Any</option>
+                            <?php foreach ($qn as $qns): ?>
+                                <option value="<?php echo $qns['quotation_no']; ?>">
+                                    <?php echo "DGV/QT/" . date("Y") . "/" . $qns['quotation_no']; ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group col-lg-3">
+                        <label for="consignment_type" class="control-label">Consignment Type<span style="color:red;">*</span></label>
+                        <select id="consignment_type" name="consignment_type[]" multiple="multiple" class="form-control">
+                            <option value=""></option>
+                            <?php foreach ($consignment as $consignments): ?>
+                                <option value="<?php echo $consignments['id']; ?>">
+                                    <?php echo $consignments['consignment']; ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="form-group col-lg-3">
+                        <label for="noc" class="control-label">Number of Containers<span style="color:red;">*</span></label>
+                        <input type="number" id="noc" name="noc" class="form-control" min="1" required>
+                    </div>
+                    <div class="form-group col-lg-3">
+                        <label for="bl" class="control-label">BL NO<span style="color:red;">*</span></label>
+                        <input type="text" id="bl" name="bl" class="form-control" required>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-success"><i class="fa fa-check"></i> Save </button>
+        <button type="button" class="btn btn-warning" data-dismiss="modal"><i class="fa fa-times"></i> Cancel </button>
+    </div>
+</form>
+
+<script>
+$(document).ready(function() {
+    $('#date').datepicker();
+    $('#form select').chosen();
+
+    const fv = FormValidation.formValidation(document.getElementById('form'), {
+        fields: {
+            date: { validators: { notEmpty: { message: 'Please select a date.' } } },
+            location: { validators: { notEmpty: { message: 'Please select a location.' } } },
+            client: { validators: { notEmpty: { message: 'Please select a client.' } } },
+            quotation_no: { validators: { notEmpty: { message: 'Please select a quotation number.' } } },
+            'consignment_type[]': { validators: { notEmpty: { message: 'Please select consignment type.' } } },
+            noc: { validators: { notEmpty: { message: 'Please enter the number of containers.' }, numeric: { message: 'Please enter a valid number.' } } },
+            bl: { validators: { notEmpty: { message: 'Please enter the BL number.' } } }
+        },
+        plugins: {
+            trigger: new FormValidation.plugins.Trigger(),
+            bootstrap3: new FormValidation.plugins.Bootstrap3(),
+            submitButton: new FormValidation.plugins.SubmitButton(),
+            defaultSubmit: new FormValidation.plugins.DefaultSubmit(),
+        }
+    });
+});
+</script>

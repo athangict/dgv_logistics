@@ -1,0 +1,62 @@
+<?php
+/**
+ * 
+ * View -- of Sales/MasterpsController/feesAction
+ * 
+ */
+$this->headTitle($this->title);
+?>
+<?php echo $this->partial('sales/masterpos/partial.phtml', array('active' => 'feestarriff')); ?>
+<div class="card">
+	<div class="card-header">
+		<div class="btn-group pull-right">
+			<?php echo $this->button(2);?>
+		</div>
+	</div>
+	<div class="table-responsive">
+			<table class="table table-striped table-bordered table-hover" id="dataTables">
+				<thead>
+					<tr>
+						<th>#</th>
+						<th>Services</th>
+						<th>Fees</th>
+						<th>Charges</th>
+						<?php if($this->button(1)!=""):?>
+						<th>Action</th>
+						<?php endif;?>
+					</tr>
+				</thead>
+				<tbody>
+					<?php
+						$i = 1; 
+						foreach ($feestarriff as $feestarriffs):
+					?>
+						<tr>
+							<td><?php echo $i++; ?> </td>
+							<td><b><?php echo $this->services->getColumn(array('id'=>$feestarriffs['service']),'service');?></b></td>
+							<td><b><?php echo $this->fees->getColumn(array('id'=>$feestarriffs['fees']),'fees');?></b></td>
+							<td><b><?php echo $feestarriffs['charges'];?></b></td>
+							<?php if($this->button(1)!=""):?>
+							<td><?php echo $this->button(1, $feestarriffs['id']);?></td>
+							<?php endif;?>
+						</tr>
+					<?php endforeach;?>
+				</tbody>
+			</table>
+		</div>
+	</div>
+</div>
+<!-- for modal -->
+<div id="modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content">
+		</div>
+	</div>
+</div>
+<script type="text/javascript">
+$('document').ready(function(){
+	$('#dataTables').DataTable({
+		"paging":   true,
+	});
+});
+</script>

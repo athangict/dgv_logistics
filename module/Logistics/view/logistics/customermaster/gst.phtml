@@ -1,0 +1,55 @@
+<?php
+/**
+ * 
+  * View -- of Tour/MasterController/activitytypeAction
+ * 
+ */
+	$this->headTitle($this->title);
+?>
+<?php echo $this->tabs_helper(array(3181,3184,3187,3190,3193,3196,3199,3202,3223,3228,3230,3250)); ?>
+<div class="card">
+    <div class="card-header">
+        <div class="btn-group pull-right">
+            <?php echo $this->button(2);?>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table card-table text-nowrap" id="dataTables">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Gst%</th>
+                    <?php if($this->button(1)!=""):?>
+                    <th class="no-sort no-printpdf">Action</th>
+                    <?php endif;?>
+                </tr>
+            </thead>
+            <tbody>
+                <?php
+					$i=1;
+					foreach ($this->amount as $amounts):?>
+                <tr>
+                    <td><b><?php echo $i++; ?></b></td>
+                    <td><b><?php echo $amounts['gst']; ?></b></td>
+                    <?php if($this->button(1)!=""):?>
+                    <td><b><?php echo $this->button(1, $amounts['id']);?></td>
+                    <?php endif;?>
+                </tr><?php 
+					endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</div>
+<!--for modal -->
+<div id="modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content"> </div>
+    </div>
+</div>
+<script>
+$('document').ready(function() {
+    $('#dataTables').DataTable({
+        "paging": true,
+    });
+});
+</script>

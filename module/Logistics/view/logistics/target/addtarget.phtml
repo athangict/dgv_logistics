@@ -1,0 +1,181 @@
+<?php
+/**
+ * View -- of Purchase/PurchaseController/addporderAction
+ */
+$this->headTitle($this->title);
+?>
+<div class="row">
+    <div class="col-lg-12">
+        <div class="widget widget-box">
+            <div class="widget-header">
+                <h5 class="widget-title lighter smaller">
+                    <i class="fa fa-asterisk"></i>&nbsp;&nbsp;New Target
+                </h5>
+            </div><!-- end of widget-header -->
+            <div class="widget-body">
+                <div class="widget-main">
+                    <form id="form" method="post"
+                        action="<?php echo $this->url('target', array('action' => 'addtarget')); ?>"
+                        enctype="multipart/form-data">
+                        <div class="row">
+                            <div class="col-lg-3">
+                                <div class="form-group">
+                                    <label for="year" class="control-label">Year<span
+                                            style="color:red;">*</span></label>
+                                    <select class="form-control" id="year" name="year" data-placeholder="Select">
+                                        <option value=""></option>
+                                        <?php for($year=date('Y'); $year >= 2023; $year--): ?>
+                                        <option value="<?php echo $year;?>">
+                                            <?php echo $year;?>
+                                        </option>
+                                        <?php endfor; ?>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group col-lg-3">
+                                <label class="control-label" for="location">Location<span
+                                        style="color:red;">*</span></label>
+                                <select id="location" name="location" class="form-control" data-placeholder="Select"
+                                    required>
+                                    <option value=""></option>
+                                    <?php foreach ($regions as $region): ?>
+                                    <?php 
+                                            $locations = $locationObj->get(['region' => $region['id']]);
+                                            foreach ($locations as $location):
+                                                $selected_act = ($location['id'] == $user_loc['admin_location']) ? 'selected' : '';
+                                        ?>
+                                    <option value="<?php echo $location['id']; ?>" <?php echo $selected_act;?>>
+                                        <?php echo $location['location']; ?>
+                                    </option>
+                                    <?php endforeach; ?>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="col-lg-3">
+                                <div class="form-group">
+                                    <label for="period" class="control-label">Period<span
+                                            style="color:red;">*</span></label>
+                                    <select id="period" name="period" class="form-control" data-placeholder="Select">
+                                        <option value=""></option>
+                                        <?php foreach ($this->target_period as $t_period): ?>
+                                        <?php if ($t_period['id'] == 2): // Only show monthly ?>
+                                        <option value="<?php echo $t_period['id']; ?>">
+                                            <?php echo $t_period['period']; ?>
+                                        </option>
+                                        <?php endif; ?>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+
+                            </div>
+                            <div class="col-lg-3" id="subp" style="display:none;">
+                                <div class="form-group">
+                                    <label for="subperiod" class="control-label">Sub Period</label>
+                                    <select id="subperiod" name="subperiod" class="form-control"
+                                        data-placeholder="Select">
+                                        <option value="0"></option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group col-lg-3">
+                                <label for="types" class="control-label">Type<span style="color:red;">*</span></label>
+                                <select class="form-control" name="types" id="types" data-placeholder="Select" required>
+                                    <option value=""></option>
+                                    <option value="0">Revenue</option>
+                                    <option value="1">Profit</option>
+                                </select>  
+                            </div>
+                            <div class="form-group col-lg-3">
+                                <label for="target" class="control-label">Target<span
+                                        style="color:red;">*</span></label>
+                                <input type="number" class="form-control" name="target" id="target" placeholder="Target"
+                                    required />
+                            </div>
+                        </div>
+
+                        <div class="space-12"></div>
+                        <div class="row">
+                            <div class="col-lg-9">
+                                <button type="submit" class="btn btn-success"><i class="fa fa-check"></i> Save </button>
+                                <button type="button" class="btn btn-warning" onclick="javascript:history.back();"><i
+                                        class="fa fa-times"></i> Cancel </button>
+                            </div>
+                        </div>
+                    </form>
+                </div><!-- widget widget-main -->
+            </div> <!-- widget widget-body -->
+        </div> <!-- widget widget-box -->
+    </div><!-- col-lg-12 -->
+</div><!-- row -->
+
+<script type="text/javascript">
+$(function() {
+    // Handle sub period loading
+    $('#period').on('change', function() {
+        if ($(this).val() == 1 || $(this).val() == 2) {
+            $('#subp').show();
+            $.post(
+                "<?php echo $this->url('target', array('action' => 'getsubperiod')); ?>", {
+                    id: $(this).val()
+                },
+                function(data) {
+                    console.log(data);
+                    $("#subperiod").html(data.subperiod);
+                    $("#subperiod").trigger('chosen:updated');
+                },
+                'json'
+            );
+        } else {
+            $('#subp').hide();
+        }
+    });
+    const fv = FormValidation.formValidation(document.getElementById('form'), {
+        fields: {
+            'year': {
+                validators: {
+                    notEmpty: {
+                        message: 'Please select a Year'
+                    }
+                }
+            },
+            'location': {
+                validators: {
+                    notEmpty: {
+                        message: 'Please select a location'
+                    }
+                }
+            },
+            'types': {
+                validators: {
+                    notEmpty: {
+                        message: 'Please select a Types'
+                    }
+                }
+            },
+            'period': {
+                validators: {
+                    notEmpty: {
+                        message: 'Please select a Period'
+                    }
+                }
+            },
+            'target': {
+                validators: {
+                    notEmpty: {
+                        message: 'Please provide a Target'
+                    },
+                    numeric: {
+                        message: 'Please provide a valid Target amount'
+                    }
+                }
+            }
+        },
+        plugins: {
+            trigger: new FormValidation.plugins.Trigger(),
+            bootstrap3: new FormValidation.plugins.Bootstrap3(),
+            submitButton: new FormValidation.plugins.SubmitButton(),
+            defaultSubmit: new FormValidation.plugins.DefaultSubmit(),
+        }
+    });
+});
+</script>

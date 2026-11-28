@@ -1,0 +1,200 @@
+<?php
+// foreach($this->customer as $ct ):
+//     extract($ct);
+//     // $po_status = $status; 
+// endforeach;
+// reports of bill
+?>
+<style>
+.mytable tr th,
+.mytable tr td {
+    padding: 5px;
+}
+
+.small-column {
+    width: 10%;
+    /* Adjust width as needed */
+    text-align: center;
+}
+</style>
+<?php echo $this->tabs_helper(array(3233, 3237, 3246)); ?>
+<div class="row">
+    <div class="col-lg-12">
+        <div class="widget widget-box">
+            <form method="post" action="<?php echo $this->url('lreport', array('action' => 'lreports')); ?>">
+                <div class="widget-toolbar hidden-xs">
+                    <div class="btn-list">
+                        <?php //if($edit_option){ echo $this->button(2,$row['id']); }
+                        ?>
+                        <span data-bs-toggle='tooltip' data-bs-placement='top' title='PDF Print'>
+                            <a class='btn btn-danger btn-xs' id="print">
+                                <i class="ace-icon fa fa-file-pdf-o bigger-120"></i></a></span>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group col-lg-2">
+                        <label class="control-label" for="start_date">Start Date</label>
+                        <div class="date input-group" id="start_date" data-date="<?php echo $data['start_date']; ?>"
+                            data-date-format="yyyy-mm-dd">
+                            <input class="form-control span2" name="start_date" id="start_date" type="text"
+                                placeholder="Start Date" value="<?php echo $data['start_date']; ?>" required>
+                            <span class="input-group-addon add-on"><i class="fa fa-calendar"></i></span>
+                        </div>
+                    </div>
+                    <div class="form-group col-lg-2">
+                        <label class="control-label" for="end_date">End Date</label>
+                        <div class="date input-group" id="end_date" data-date="<?php echo $data['end_date']; ?>"
+                            data-date-format="yyyy-mm-dd">
+                            <input class="form-control span2" name="end_date" id="end_date" type="text"
+                                placeholder="End Date" value="<?php echo $data['end_date']; ?>" required>
+                            <span class="input-group-addon add-on"><i class="fa fa-calendar"></i></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group col-lg-2">
+                        <label for="client">Client</label>
+                        <input type="hidden" id="client" value="<?php if ($data['client'] != '-1') {
+                                                                    echo $data['client'];
+                                                                } else {
+                                                                    echo 'All';
+                                                                } ?>">
+                        <select class="form-control" id="client" name="client" data-placeholder="Select" required>
+                            <option value="-1" <?php echo ($data['client'] == '-1') ? 'selected' : ''; ?>>All</option>
+                            <?php foreach ($party as $clientname):
+                                $selected = ($data['client'] == $clientname['id']) ? 'selected' : ''; ?>
+                            <option value="<?php echo $clientname['id']; ?>" <?php echo $selected ?>>
+                                <?php echo $clientname['name']; ?>
+                            </option><?php
+                                        endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="form-group col-lg-1">
+                        <label for="sub" class="control-label">Generate</label>
+                        <button type="submit" class="btn btn-primary form-control" id="sub"><i
+                                class="fa fa-refresh"></i></button>
+                    </div>
+            </form>
+            <div class="widget-body" id="print-content">
+                <div class="widget-main padding-12">
+                    <div id="report-print">
+                        <div class="btn-group pull-right">
+                            <?php echo $this->button(2); ?>
+                        </div>
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <table class="table" style="border-collapse: collapse; width: 100%;">
+                                    <thead>
+                                        <tr style="border: 1px solid #000;">
+                                            <th style="border: 1px solid #000; padding: 5px;">Date</th>
+                                            <th style="border: 1px solid #000; padding: 5px;">Client Name</th>
+
+                                            <th style="border: 1px solid #000; padding: 5px;">Consignment Type</th>
+                                            <th style="border: 1px solid #000; padding: 5px;">Value</th>
+                                            <th style="border: 1px solid #000; padding: 5px;">Profits</th>
+                                            <th style="border: 1px solid #000; padding: 5px;">GST</th>
+                                            <th class="small-column" style="border: 1px solid #000; padding: 5px;">
+                                                Number of Container</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php
+                                        $total = 0;
+                                        $totalContainers = 0;
+                                        $totalProfits = 0;
+                                        $totalGST = 0;
+
+                                        foreach ($this->bill as $rows):
+                                            // Guard against null / empty-string / non-numeric values
+                                            // before doing arithmetic or number_format(), to avoid
+                                            // "non-numeric value" / "expects parameter 1 to be float" warnings.
+                                            $rowTotal  = (isset($rows['total']) && is_numeric($rows['total'])) ? (float) $rows['total'] : 0;
+                                            $rowNoc    = (isset($rows['noc']) && is_numeric($rows['noc'])) ? (float) $rows['noc'] : 0;
+                                            $rowProfit = (isset($rows['profit']) && is_numeric($rows['profit'])) ? (float) $rows['profit'] : 0;
+                                            $rowGst    = (isset($rows['gst_amount']) && is_numeric($rows['gst_amount'])) ? (float) $rows['gst_amount'] : 0;
+
+                                            $total += $rowTotal;
+                                            $totalContainers += $rowNoc;
+                                            $totalProfits += $rowProfit;
+                                            $totalGST += $rowGst;
+                                        ?>
+                                        <tr style="border: 1px solid #000;">
+                                            <td style="border: 1px solid #000; padding: 5px;">
+                                                <b><?php echo $rows['date']; ?></b></td>
+                                            <td style="border: 1px solid #000; padding: 5px;">
+                                                <?php echo $this->partyObj->getColumn($rows['client'], 'name'); ?></td>
+
+                                            <td style="border: 1px solid #000;">
+                                                <?php
+                                                    $cons_array = explode(',', $rows['consignment_type']);
+                                                    for ($i = 0; $i < sizeof($cons_array); $i++): ?>
+                                                <?php echo ($cons_array[$i] != 0)
+                                                            ? $this->consObj->getColumn($cons_array[$i], 'consignment')
+                                                            : '-';
+                                                        ?>
+                                                <?php if ($i < sizeof($cons_array) - 1) echo ', '; ?>
+                                                <?php endfor; ?>
+                                            </td>
+                                            <td style="border: 1px solid #000; padding: 5px;">
+                                                <?php echo number_format($rowTotal, 2); ?></td>
+                                            <td style="border: 1px solid #000; padding: 5px;">
+                                                <?php echo number_format($rowProfit, 2); ?></td>
+                                            <td style="border: 1px solid #000; padding: 5px;">
+                                                <?php echo number_format($rowGst, 2); ?>
+                                            </td>
+                                            <td style="border: 1px solid #000; padding: 5px;">
+                                                <?php echo number_format($rowNoc, 2); ?>
+                                            </td>
+                                         
+
+                                        </tr>
+                                        <?php endforeach; ?>
+                                        <tr style="border: 1px solid #000;">
+                                          
+                                            <td colspan="3"
+                                                style="text-align:right; font-weight: bold; border: 1px solid #000; padding: 5px;">
+                                                Grand Total:</td>
+
+                                            <td style="font-weight: bold; border: 1px solid #000; padding: 5px;">
+                                                <?php echo number_format($total, 2); ?>
+                                            </td>
+
+                                            <td style="font-weight: bold; border: 1px solid #000; padding: 5px;">
+                                                <?php echo number_format($totalProfits, 2); ?>
+                                            </td>
+
+                                            <td style="font-weight: bold; border: 1px solid #000; padding: 5px;">
+                                                <?php echo number_format($totalGST, 2); ?>
+                                            </td>
+
+                                            <td style="font-weight: bold; border: 1px solid #000; padding: 5px;">
+                                                <?php echo number_format($totalContainers, 2); ?>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+$('document').ready(function() {
+    $('#start_date').datepicker();
+    $('#end_date').datepicker();
+    $('#print').gentcpdf({
+        content: '#print-content',
+        src: "<?php echo $this->url('print', ['action' => 'index']); ?>",
+        orentation: "P",
+        size: 'A4',
+    });
+});
+</script>

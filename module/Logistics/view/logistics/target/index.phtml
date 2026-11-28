@@ -1,0 +1,179 @@
+<?php
+/**
+ * 
+ * View -- of Purchase/PurchaseController/indexAction
+ * 
+ */
+ 	$this->headTitle($this->title);
+	//  print_r($data);exit;
+?>
+<?php //$minYear = date('Y', strtotime($minYear)); ?>
+<div class="card">
+    <div class="card-header">
+        <div class="row">
+            <form method="post" action="<?php echo $this->url('target', array('action'=>'index')); ?>"
+                enctype="multipart/form-data">
+                <div class="form-group col-lg-2">
+		        <label class="control-label" for="year">Year</label>
+				<input type="hidden" id="year_name" value="<?php echo date('Y', strtotime($data['year'])); ?>" >
+				<select class="form-control" id="year" name="year" data-placeholder="Select" >
+					<option value=""></option>
+						<?php
+						for($year=date('Y');$year>=date('Y', strtotime($minYear));$year--):
+							$selected = ($year == $data['year'])?"selected":"";
+					?>
+						<option value="<?php echo $year;?>" <?php echo $selected;?> >
+							<?php echo $year;?>
+						</option>
+					<?php endfor; ?>
+				</select>
+		</div>
+		<!-- <div class="form-group col-lg-2">
+			<label for="month">Month</label>
+			<select class="form-control" id="month" name="month" onchange='this.form.submit()'>
+				<option value="-1" <?php echo ($data['month'] == '-1') ? 'selected' : ''; ?>>All</option>
+				<?php for ($month = 1; $month <= 12; $month++): ?>
+				<option value="<?php echo $month; ?>" <?php echo ($month == $data['month']) ? 'selected' : ''; ?>>
+					<?php echo DateTime::createFromFormat('!m', $month)->format('F'); ?>
+				</option>
+				<?php endfor; ?>
+			</select>
+		</div> -->
+        <div class="form-group col-lg-2">
+                <label for="location">Location</label>
+                <input type="hidden" id="location" value="<?php if($data['location'] != '-1'){echo $data['location'];}else{echo 'All';} ?>" >
+                <select class="form-control" id="location" name="location" data-placeholder="Select" required >
+                    <option value="-1" <?php echo ($data['location'] == '-1') ? 'selected' : ''; ?>>All</option>
+                    <?php foreach ($locations as $loc): 
+                    $selected = ($data['location']==$loc['id'])?'selected':'';?>
+                    <option value="<?php echo $loc['id']; ?>" <?php echo $selected?>>
+                    <?php echo $loc['location']; ?>
+                    </option><?php
+                endforeach; ?>
+                </select>
+            </div>
+            <div class="form-group col-lg-2">
+                <label for="period">Period</label>
+                <select class="form-control" id="period" name="period"
+                    onchange='this.form.submit()'>
+                    <option value="-1" <?php echo ($data['period'] == '-1') ? 'selected' : ''; ?>>All
+                    </option>
+                    <?php foreach ($this->perObj->getAll() as $periods): ?>
+                    <option value="<?php echo $periods['id']; ?>"
+                        <?php echo ($periods['id'] == $data['period']) ? 'selected' : ''; ?>>
+                        <?php echo $periods['period']; ?>
+                    </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>	
+		<div class="form-group col-lg-1">
+				<label for="sub"  class="control-label">Generate</label>
+				<button type="submit" class="btn btn-primary form-control" id="sub"><i class="fa fa-refresh"></i></button>
+			</div>
+		</form>
+               
+        
+            <!-- Add Button -->
+            <div class="col-lg-12 text-end">
+                <a class="btn btn-sm btn-primary rounded-pill shadow"
+                    href="<?php echo $this->url('target', array('action'=>'addtarget')); ?>">
+                    <i class="fa fa-plus"></i> Add
+                </a>
+            </div>
+        </div>
+    </div>
+    <div>
+        <table class="table table-striped table-bordered table-hover" id="dataTables">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Year</th>
+                    <th>Period</th>
+                    <th>Type</th>
+                    <th>Location</th>
+					<th>Target</th>
+                    <th>Status</th>
+                    <th class="no-sort no-printpdf">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php $sl=1;
+                // $target_results = $this->target_obj->getTargetReports($data['year'],$data['month'],$data['location']); 
+                foreach($target_results as $row):?>
+               
+                <tr>
+                    <td><?php echo $sl++;?></td>
+                    <td><?php echo $row['year'];?></td>
+                    <td><?php $subp=($row['period']==2)?$this->monthObj->getColumn($row['sub_period'],'name'):$this->quaterObj->getColumn($row['sub_period'],'name'); 
+                    echo '<b>'.$this->periodObj->getColumn($row['period'],'period').'</b>'.' / '. $subp; ?></td>
+
+                    <td>
+                    <?php if($row['types'] == 0): ?>
+                        <span>Revenue</span> 
+                    <?php else: ?>
+                        <span>Profit</span>
+                    <?php endif; ?>
+                </td>
+					<td><?php echo $this->locObj->getColumn($row['location'],'location'); ?></td>
+                    <!-- <td>
+                        <?php 
+                    $period = $row['period'];
+                    $type = $row['type']; 
+                    $sub_period = $row['sub_period'];
+                    
+                    if ($period == 1) {
+                        echo $this->quaterObj->getColumn($sub_period, 'name');
+                    } elseif ($period == 2) {
+                        echo $this->monthObj->getColumn($sub_period, 'name');
+                    } else {
+                        echo "";
+                    } 
+                    ?>
+                    </td> -->
+
+                    <!-- <td><?php if($row['type']==3){echo $this->activitytypeObj->getColumn($row['sub_type'],'name');}elseif($row['type']==4){echo $this->touristtypeObj->getColumn($row['sub_type'],'transaction');} else{echo "";}?></td> -->
+                    <td><?php echo $this->currency($row['target']);?></td>
+                    <td><?php echo $this->status($row['status']);?></td>
+                    <td class="action">
+                        <div class="btn-group">
+                            <a class="btn btn-xs btn-primary"
+                                href="<?php echo $this->url('target', array('action' => 'viewtarget', 'id'=>$row['id'])); ?>">
+                                <i class="ace-icon fa fa-eye bigger-120"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                <?php endforeach;?>
+            </tbody>
+        </table>
+    </div>
+</div>
+<div id="modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(document).ready(function() {
+    let table = $('#dataTables').DataTable({
+        paging: true
+    });
+
+    function bindRowClicks() {
+        $("tr[data-href]").each(function() {
+            $(this).find('td').not('td.action').css('cursor', 'pointer').off('click').on('click',
+                function() {
+                    window.location = $(this).closest('tr').attr("data-href");
+                });
+        });
+    }
+
+    bindRowClicks();
+
+    table.on('draw', function() {
+        bindRowClicks();
+    });
+});
+</script>

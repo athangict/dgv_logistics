@@ -1,0 +1,122 @@
+<?php
+/**
+ * View -- of Hr/EmployeeController/indexAction
+ */
+$this->headTitle($this->title);
+?>
+<div class="card">
+    <div class="card-header">
+        <div class="btn-group pull-right">
+            <?php echo $this->button(2); ?>
+        </div>
+    </div>
+</div>
+<div>
+    <table class="table table-striped table-hover table-bordered table-condensed" style="width:100%;" id="dataTables">
+        <thead class="thead-dark">
+            <tr>
+                <th style="width: 15%; text-align: center;">Cash Memo No.</th>
+                <th style="width: 20%; text-align: center;">Date</th>
+                <th style="width: 25%; text-align: center;">Name</th>
+                <th style="width: 15%; text-align: center;">Total</th>
+                <th style="width: 15%; text-align: center;">View</th>
+                <?php if ($this->button(1) != "") : ?>
+                <th class="no-sort" style="width: 10%; text-align: center;">Action</th>
+                <?php endif; ?>
+            </tr>
+        </thead>
+        <tbody>
+        <?php
+         $exportData = array_reverse($this->export); 
+         foreach ($exportData as $customer) :
+          //  echo '<pre>';print_r($role);exit; 
+				if($role==100 ||$role==99 ||$role==7 ):?>
+						<tr>
+                            <td style="text-align: center;">
+                                <b><?php echo "DGL/Memo/" . $customer['cashmemo_no']; ?></b> &nbsp;&nbsp;&nbsp;
+                                &nbsp;<?php $this->status($customer['status']);?>
+                            </td>                <td style="text-align: center;"><?php echo ($customer['date']); ?></td>
+                            <td style="text-align: center;"><?php echo ($customer['name']); ?></td>
+                            <td style="text-align: center;"><?php echo ($customer['total']); ?></td>
+                            <td class="action" style="text-align: center;">
+                                <div class="btn-group">
+                                    <a class="btn btn-xs btn-primary" href="<?php echo $this->url('export', array('action' => 'views', 'id'=>$customer['id'])); ?>">
+                                        <i class="fa fa-eye"></i> View
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+				    <?php 
+				 elseif($user==$customer['author']):?>
+						<tr>
+                            <td style="text-align: center;">
+                                <b><?php echo "DGL/Memo/" . $customer['cashmemo_no']; ?></b> &nbsp;&nbsp;&nbsp;
+                                &nbsp;<?php $this->status($customer['status']);?>
+                            </td>                <td style="text-align: center;"><?php echo ($customer['date']); ?></td>
+                            <td style="text-align: center;"><?php echo ($customer['name']); ?></td>
+                            <td style="text-align: center;"><?php echo ($customer['total']); ?></td>
+                            <td class="action" style="text-align: center;">
+                                <div class="btn-group">
+                                    <a class="btn btn-xs btn-primary" href="<?php echo $this->url('export', array('action' => 'views', 'id'=>$customer['id'])); ?>">
+                                        <i class="fa fa-eye"></i> View
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+				    <?php 
+				endif;
+				endforeach;?>
+        </tbody>
+    </table>
+</div>
+
+<!-- Optional: Add custom CSS -->
+<style>
+    table.dataTable {
+        margin-top: 20px;
+        width: 100% !important;
+    }
+    
+    table.dataTable th, table.dataTable td {
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    .table-striped tbody tr:nth-of-type(odd) {
+        background-color: #f9f9f9;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #e0e0e0;
+    }
+
+    .btn-group a {
+        transition: all 0.3s ease;
+    }
+
+    .btn-group a:hover {
+        background-color: #0056b3;
+        color: white;
+    }
+
+    .thead-dark th {
+        background-color:rgb(243, 247, 250);
+        color: white;
+    }
+
+    .card-header {
+        background-color: #f8f9fa;
+        padding: 15px;
+    }
+</style>
+
+<script>
+$(document).ready(function() {
+    $('#dataTables').DataTable({
+        "paging": true,
+        "lengthMenu": [ [10, 25, 50, -1], [10, 25, 50, "All"] ],
+        "responsive": true,
+        "autoWidth": false,
+    });
+});
+</script>

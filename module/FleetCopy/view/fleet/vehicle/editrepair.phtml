@@ -1,0 +1,358 @@
+<?php
+/**
+ * View -- of Purchase/VehicleController editrepairAction
+ */
+$this->headTitle($this->title);
+foreach($repair_maintaneses as $row):
+	extract($row);		
+endforeach;												
+?>
+<div class="row">
+	<div class="col-lg-12">
+		<div class="widget widget-box">
+			<div class="widget-header">
+				<h5 class="widget-title lighter smaller">
+					<i class="fa fa-asterisk"></i>&nbsp;&nbsp;Edit Vehicle Repair and Maintanese
+				</h5>
+			</div><!-- end of widget-header -->
+			<div class="widget-body">
+				<div class="widget-main">
+					<form method="post" action="<?php echo $this->url('vehicle', array('action' => 'editrepair')); ?>"  enctype="multipart/form-data" >    
+						<div class="row">
+                            <input type="hidden" id="repair_id" name="repair_id" value="<?php echo $row['id'];?>"/>						 						
+							<div class="col-lg-3">    
+								<div class="form-group">
+									<label for="work_order_date" class="control-label">Work Order Date</label>
+									<div class="date input-group" id="work_order_date" data-date="<?php echo date('Y-m-d');?>" data-date-format="yyyy-mm-dd" >
+										<input class="form-control span2" name="work_order_date" id="work_order_date" type="text" value="<?php echo date('Y-m-d');?>" placeholder="Work Order Date" readonly required>
+										<span class="input-group-addon add-on"><i class="fa fa-calendar"></i></span>
+									</div>
+								</div>
+							</div>
+							<div class="form-group col-lg-3">
+								<label for="transport" class="control-label">Assets/ Transport</label>
+								<select id="transport" name="transport" class="form-control" data-placeholder="Select" required>
+									<option value=""></option>
+									<?php
+										foreach ($rowsets as $rowset):
+										$selected_assets = ($rowset['id'] == $transport_id)?"selected":"";
+									?>
+									 <option value="<?php echo $rowset['id']; ?>"<?php echo $selected_assets; ?>>
+										<?php echo $rowset['code']; ?>
+									 </option>
+									<?php endforeach;?>								
+								</select> 
+							</div>
+							<div class="form-group col-lg-3">
+								<label for="location" class="control-label">Location</label>
+								<select id="location" name="location" class="form-control" data-placeholder="Select" required>
+									<option value=""></option>
+									<?php
+										foreach ($this->locationObj->getAll() as $rowset):
+										$selected_locs = ($location_id == $rowset['id'])?"selected":"";
+									?>
+									 <option value="<?php echo $rowset['id']; ?>"<?php echo $selected_locs; ?>>
+										<?php echo $rowset['location']; ?>
+									 </option>
+									<?php endforeach;?>									
+								</select> 
+							</div> 
+							<div class="form-group col-lg-3">
+								<label for="transporter_fcb" class="control-label">Driver</label>
+								<select id="transporter_fcb" name="transporter_fcb" class="form-control" data-placeholder="Select"required>
+									<option value=""></option>
+									<?php
+										foreach ($employee_driver as $rowset):
+										$sel_driver = ($driver_id == $rowset['id'])?"selected":"";
+									?>
+									 <option value="<?php echo $rowset['id']; ?>"<?php echo $sel_driver; ?>>
+										<?php echo $rowset['full_name']; ?>
+									 </option>
+									<?php endforeach;?>										
+								</select> 
+							</div> 
+						</div>
+						<div class="row"> 
+                            <div class="col-lg-3">
+								<div class="form-group">
+									<label for="cost_center" class="control-label">Cost Center</label>
+									<select class="form-control" name="cost_center" id="cost_center" data-placeholder="Select" > 
+										<option value=""></option>
+										<?php foreach($activities as $activity):
+										    $selected_ac = ($activity['id'] == $activity_id)?"selected":"";?>
+											<option value="<?php echo $activity['id'];?>"<?php echo $selected_ac;?>>
+												<?php echo $activity['activity'];?>
+											</option>
+										<?php endforeach;?>
+									</select>
+								</div>
+							</div>
+                            <div class="col-lg-3">
+								<div class="form-group">
+									<label for="supplier" class="control-label">Supplier</label>
+									<select class="form-control" name="supplier" id="supplier" data-placeholder="Select" > 
+										<option value=""></option>
+										<?php foreach($parties as $party):
+										    $selected_p = ($party['id'] == $supplier_id)?"selected":"";?>?>
+											<option value="<?php echo $party['id'];?>"<?php echo $selected_p;?>>
+												<?php echo $party['name'];?>
+											</option>
+										<?php endforeach;?>
+									</select>
+								</div>
+							</div>
+                            <div class="col-lg-3">
+								<div class="form-group">
+									<label for="work_order_ref" class="control-label">Work Order Reference</label>
+									<input type="text" class="form-control" name="work_order_ref" id="work_order_ref" value ="<?php echo $work_order_ref;?>" placeholder="Work Order Reference" > 
+								</div>
+							</div>							
+                            <div class="col-lg-3">
+								<div class="form-group">
+									<label for="remarks" class="control-label">Remark</label>
+									<input type="text" class="form-control" name="remarks" id="remarks" value = "<?php echo $remarks;?>" placeholder="Remarks" > 
+								</div>
+							</div>							
+						</div>							
+						<div class="row">
+						   <div class="col-lg-12"> 
+							  <h4>Repair and Maintanese Details</h4>
+								 <div>
+									<table id="trdetails_table" class="table small-padding">
+										<thead>
+											<tr>
+												<th>Service Item</th>
+												<th>UOM</th>
+												<th>Quantity</th>
+												<th>Rate (<?php echo $this->currency_code();?>)</th>
+												<th>Amount (<?php echo $this->currency_code();?>)</th>
+												<th>&nbsp;</th>
+											</tr>
+										</thead>
+										<tbody>
+										    <?php
+											$rm_details = $this->RMDObject->get(array('repair' =>$id));
+											//print_r($rm_details); exit;
+											if(sizeOf($rm_details)>0):
+											    foreach($rm_details as $rm_detail):?>
+											<tr>
+												<td>
+													<div class="form-group">
+														<select class="form-control" name="service_item[]" id="service_item" data-placeholder="Select" required>
+															<option value=""></option>
+															<?php  
+																 $service_items = $this->vehiclepartObj->getAll(); 
+																 foreach($service_items as $service_item):
+																 $selected_item = ($service_item['id'] == $rm_detail['item_id'])?"selected":"";
+															?>
+															 <option value="<?php echo $service_item['id']; ?>"<?php echo $selected_item;?>>
+															    <?php echo $service_item['code']; ?>
+															 </option>
+															 <?php endforeach;?>
+														</select>
+													</div>
+												</td>
+												<td>
+												    <div class="form-group">
+														<select class="form-control" name="uom" id="uom" data-placeholder="Select" required>
+														    <?php
+															    $basic_unit = $this->vehiclepartObj->getColumn($rm_detail['item_id'], 'uom');
+																$basic_unit_code = $this->uomObj->getColumn($basic_unit, 'code');
+																$selected_basic = ($basic_unit==$rm_detail['uom_id'])?"selected":"";
+															?>	
+																<option value="<?php echo $basic_unit; ?>" <?php echo $selected_basic;?>>
+																	<?php echo $basic_unit_code;?>
+																</option>
+														</select>
+													    <input type="hidden" name="details_id[]" id="details_id" value="<?php echo $rm_detail['id'];?>"/>
+													</div>
+												</td>
+												<td>
+													<div class="form-group">
+														<input type="text" class="form-control" name="quantity[]" id="quantity" value = "<?php echo $rm_detail['quantity']; ?>"required/>
+													</div>
+												</td>
+												<td>
+													<div class="form-group">
+														<input type="text" class="form-control" name="rate[]" id="rate" value = "<?php echo $rm_detail['rate']; ?>">
+													</div>         
+												</td>
+												<td>
+													<div class="form-group">
+														<input type="text" class="form-control" name="amount[]" id="amount" value = "<?php echo $rm_detail['amount']; ?>" readonly/>
+													</div>         
+												</td>
+												<td></td>											
+											</tr>
+											<?php endforeach; endif;?>
+										</tbody>
+									</table>
+								</div>
+							</div>
+						</div>	
+						<div class="row">
+						    <div class="col-lg-9"></div>
+						    <div class="col-lg-3">
+								<div class="form-group">
+									<label for="rm_amount" class="control-label">Total Amount</label>
+									<input type="text" class="form-control" name="rm_amount" id="rm_amount" value ="0.00" placeholder="Amount" readonly > 
+								</div>
+							</div>
+							<div class="col-lg-12">
+								<label class="control-label" for="remarks">Notes/Remarks: </label>
+								<textarea class="form-control" name="remarks" id="remarks" value = "<?php echo $remarks;?>"></textarea>
+							</div>
+						</div>
+						<div class="space-12"></div>
+						<div class="row"> 	
+							<div class="col-lg-9"> 
+								<button type="submit" class="btn btn-success"><i class="fa fa-check"></i> Save </button>
+								<button type="button" class="btn btn-warning" onclick="javascript:history.back();" ><i class="fa fa-times"></i> Cancel </button> 					
+							</div>
+						</div>
+					</form>	
+				</div><!-- widget widget-main -->
+			</div>  <!-- widget widget-body -->   
+		</div> <!-- widget widget-box --> 
+	</div><!-- col-lg-12 -->
+</div><!-- row -->
+
+<script type="text/javascript">	 
+    $(function(){
+		$('#work_order_date').datepicker();
+		$('#work_order_date').on('changeDate',function(){
+			$('form').formValidation('revalidateField', $(this).attr('id'));
+		});
+	    $('#trdetails_table').repair({
+			getUom:"<?php echo $this->url("vehicle", array("action" => "getUom"));?>",
+		});
+	    $('#transport').on('change',function(){
+		//alert($(this).val()); 
+		$.post(
+			"<?php echo $this->url('vehicle', array('action' => 'gettransportDetails'));?>",
+			{
+				assets_id: $(this).val(),
+			},
+			function(data){
+				//console.log(data);
+				$('select#location').html(data.locs);
+				$('select#location').trigger('chosen:updated');
+				$('select#transporter_fcb').html(data.driver);
+				$('select#transporter_fcb').trigger('chosen:updated');
+			   },
+			'json'
+		    );
+	    });
+	    /*** Form Validation of RM ***/
+		const fv = FormValidation.formValidation(document.getElementById('#form'), {
+			fields: {
+				work_order_date: {
+					validators: {
+						notEmpty: {
+							message: 'Please select work order date'
+						}
+					}
+				},
+				transport: {
+					validators: {
+						notEmpty: {
+							message: 'Please select transport'
+						}
+					}
+				},
+				location: {
+					validators: {
+						notEmpty: {
+							message: 'Please select location'
+						}
+					}
+				},
+				driver: {
+					validators: {
+						notEmpty: {
+							message: 'Please select driver'
+						}
+					}
+				}, 
+				cost_cnter: {
+					validators: {
+						notEmpty: {
+							message: 'Please select cost_cnter'
+						}
+					}
+				},
+				supplier: {
+					validators: {
+						notEmpty: {
+							message: 'Select supplier'
+						}
+					}
+				},
+				work_order_ref: {
+					validators: {
+						notEmpty: {
+							message: 'Select work_order_ref'
+						}
+					}
+				},
+				item[]: {
+					validators: {
+						notEmpty: {
+							message: 'Please select item'
+						}
+					}
+				},
+				uom[]: {
+					validators: {
+						notEmpty: {
+							message: 'Please select uom'
+						}
+					}
+				},
+				quantity[]: {
+					validators: {
+						notEmpty: {
+							message: 'Please provide quantity'
+						}
+					}
+				},
+				rate[]: {
+					validators: {
+						notEmpty: {
+							message: 'Please provide rate'
+						}
+					}
+				},
+				amount[]:{
+					validators:{
+						notEmpty:{
+							message:'Please provide amount'
+						},
+					},
+				},
+				rm_amount:{
+					validators:{
+						notEmpty:{
+							message:'Please provide Net RM Amount',
+						},
+					},
+				},
+			},
+			plugins: {
+				trigger: new FormValidation.plugins.Trigger(),
+				bootstrap3: new FormValidation.plugins.Bootstrap3(),
+				submitButton: new FormValidation.plugins.SubmitButton(),
+				defaultSubmit: new FormValidation.plugins.DefaultSubmit(),
+			},
+		}).on('core.element.validated', function (e) {
+			if (e.valid) {
+				$('div#'+ e.field.replace('[]','') +'_chosen').removeClass('is-invalid');
+				$('div#'+ e.field.replace('[]','') +'_chosen').addClass('is-valid');
+			} else {
+				$('div#'+ e.field.replace('[]','') +'_chosen').removeClass('is-valid');
+				$('div#'+ e.field.replace('[]','') +'_chosen').addClass('is-invalid');
+			}
+		});
+
+	});    
+</script>

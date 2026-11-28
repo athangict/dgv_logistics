@@ -1,0 +1,459 @@
+<?php
+/**
+ * View -- of Logic/LogicsController/view
+ */
+
+
+function numberToWords($number)
+{
+    $f = new NumberFormatter("en", NumberFormatter::SPELLOUT);
+    return ucfirst($f->format($number)) . " only";
+}
+
+foreach ($name as $names):
+     extract($names);
+	 $cd_status = $status; 
+	    // $cus_id = $id; 
+endforeach; 
+?>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    text-align: justify;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    text-align: justify;
+}
+
+th,
+td {
+    border: 1px solid black;
+    padding: 6px;
+    text-align: justify;
+}
+
+th {
+    background-color: #f2f2f2;
+    font-weight: bold;
+    text-align: justify;
+}
+
+td {
+    text-align: justify;
+}
+
+.header-section {
+    text-align: center;
+    margin-bottom: 15px;
+    text-align: justify;
+}
+
+.header-section h2 {
+    margin: 0;
+    font-size: 18px;
+    text-align: justify;
+}
+
+.header-section p {
+    margin: 5px 0;
+    text-align: justify;
+}
+
+.footer-section {
+    margin-top: 30px;
+    text-align: center;
+    text-align: justify;
+}
+
+td.justify-text {
+    text-align: justify;
+}
+
+@media print {
+    td {
+        text-align: justify;
+        /* Default justification for all table cells */
+    }
+
+    td.justify-text {
+        text-align: justify;
+    }
+}
+</style>
+<div class="row">
+    <div class="col-lg-12">
+        <div class="widget widget-box">
+            <form method="post" action="<?php echo $this->url('export', ['action' => 'view', 'id' => $this->_id]); ?>">
+                <div class="widget-header" style="margin-bottom: 0;">
+                    <h5 class="widget-title lighter smaller">
+                        # Cash Memo
+                        No::<strong>&nbsp;&nbsp;<?php echo  "DGL/Memo/". $names['cashmemo_no']; ?></strong>&nbsp;
+                        <?php $this->status($status);?>
+                    </h5>
+                    <input type="hidden" name="cust" id="cust" value="<?php echo $cus_id; ?>" />
+                    <div class="widget-toolbar hidden-xs">
+                        <a class='btn btn-danger btn-xs' id="print" data-bs-toggle="tooltip" data-bs-placement="top"
+                            title="PDF Print">
+                            <i class="ace-icon fa fa-file-pdf-o bigger-120"></i>
+                        </a>
+
+                    </div>
+                </div>
+            </form>
+
+            <div class="widget-body" id="print-content" style="padding-top: -10px;">
+
+                <div class="widget-main padding-24" style="padding: 10px;">
+
+
+                    <br>
+                    <!-- Header Section -->
+                    <div style="text-align: center; margin-bottom: 15px;">
+                        <h2 style="margin: 0; font-size: 18px; line-height: 0.6;">Cash Memo</h2>
+
+                        <p style="margin: 5px 0; font-weight: bold; line-height: 0.6;font-size: 15px;">Dheyma Global
+                            Logistic</p>
+
+                        <?php echo "Contact:".$this->memoObj->getColumn($names['memo_dtl'],'contact')?> |
+                        <?php  echo "Location:" . $this->memoObj->getColumn($names['memo_dtl'],'location')?> |
+                        <?php  echo "Email:" . $this->memoObj->getColumn($names['memo_dtl'],'email') ?>
+                    </div>
+
+                    <div style="text-align: left;">
+                        <strong>Cash Memo No:</strong> <span class="red">
+
+                            <?php echo  "DGL/Memo/". $names['cashmemo_no']; ?>
+
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+
+
+                            Date: <b
+                                class="red"><?php echo $this->dateformat($date) . ' to ' . $this->dateformat($end); ?></b>
+
+                    </div>
+                    <!-- Customer Information -->
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin: 5px 0;">
+                        <!-- Left Section: Name, Address, Contact -->
+                        <div style="line-height: 0.6;">
+                            <!-- Adjust line-height as needed -->
+                            <p style="margin: 5px 0;">
+                                <strong>Name:</strong> <span><?= htmlspecialchars($names['name']); ?></span>
+                            </p>
+                            <p style="margin: 5px 0;">
+                                <strong>Address:</strong> <span><?= htmlspecialchars($names['address']); ?></span>
+                            </p>
+                            <p style="margin: 5px 0;">
+                                <strong>Contact:</strong> <span><?= htmlspecialchars($names['contact']); ?></span>
+                            </p>
+                            <p style="margin: 5px 0;">
+                                <strong>GST No#:</strong> C10084728
+                            </p>
+                        </div>
+
+
+                    </div>
+
+
+                    <!-- Table Section -->
+                    <table class="table"
+                        style="width: 100%; border-collapse: collapse; border: 1px solid black; font-size: 11px;">
+                        <thead style="background-color: #f2f2f2; text-align: left; border-bottom: 2px solid black;">
+                            <tr>
+                                <th style="border: 1px solid black; padding: 6px; text-align: center; width: 40px;">
+                                    <strong>SN</strong>
+                                </th>
+
+                                <th style="border: 1px solid black; padding: 6px;">
+                                    <strong>Particular</strong>
+                                </th>
+                                <th style="border: 1px solid black; padding: 6px; text-align: center;">
+                                    <strong>Unit</strong>
+                                </th>
+                                <th style="border: 1px solid black; padding: 6px; text-align: center;">
+                                    <strong>Rate (Nu)</strong>
+                                </th>
+                                 <th style="border: 1px solid black; padding: 6px; text-align: center;">
+                                    <strong>GST Charged</strong>
+                                </th>
+                              
+                                <th style="border: 1px solid black; padding: 6px; text-align: center;">
+                                    <strong>Total (Nu)</strong>
+                                </th>
+                                  <th style="border: 1px solid black; padding: 6px; text-align: center;">
+                                    <strong>Grand Total (Nu)</strong>
+                                </th>
+                               
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php
+                   $sl=1;
+$totalRate=0;
+$totalGst=0;
+$grandTotal=0;
+                 
+                        foreach (  $particular as $particulars):
+                            $totalRate = $particulars['total'];
+                            $totalGst += $particulars['gstcharged'];
+                            $grandTotal += $particulars['grandtotal'];
+                    ?>
+                            <tr>
+                                <td style="border: 1px solid black; padding: 6px; text-align: center; width: 40px;">
+                                    <?php echo $sl++; ?>
+                                </td>
+                                <td style="border: 1px solid black;  text-align: justify;">
+                                    <?php echo $this->subhObj->getColumn($particulars['subhead'], 'name'); ?>
+                                </td>
+
+                                <td style="border: 1px solid black; padding: 6px; text-align: center;">
+                                    <?php echo $particulars['quantity']; ?>
+                                </td>
+                                <td style="border: 1px solid black; padding: 6px; text-align: center;">
+                                    <?php echo $particulars['rate']; ?>
+                                </td>
+                                  <td style="border: 1px solid black; padding: 6px; text-align: center;">
+                                    <?php echo number_format($particulars['gstcharged'],2); ?>
+                                </td>
+
+                                <td style="border: 1px solid black; padding: 6px; text-align: center;">
+                                    <?php echo number_format($particulars['total'],2); ?>
+                                </td>
+                                <td style="border: 1px solid black; padding: 6px; text-align: center;">
+                                    <?php echo number_format($particulars['grandtotal'],2); ?>
+                                </td>
+
+                            
+
+                            </tr>
+                            <?php endforeach; ?>
+                            <tr>
+                                <th colspan="6"
+                                    style="text-align: right; padding: 6px; border: 1px solid black; font-weight: bold;">
+                                    TOTAL
+                                </th>
+                                  <th style="text-align: center; padding: 6px; border: 1px solid black;">
+                                    <?= number_format($totalRate, 2); ?>
+                                </th>
+                              
+                            </tr>
+                            
+                             <tr>
+                                <th colspan="6"
+                                    style="text-align: right; padding: 6px; border: 1px solid black; font-weight: bold;">
+                                    Grand Total
+                                </th>
+                                  <th style="text-align: center; padding: 6px; border: 1px solid black;">
+                                    <?= number_format($grandTotal, 2); ?>
+                                </th>
+                            <tr>
+                                <th colspan="7"
+                                    style="text-align: right; padding: 6px; border: 1px solid black; font-style: italic;">
+                                  Ngultrum <?= numberToWords($grandTotal); ?>
+                                </th>
+
+                            </tr>
+                        </tbody>
+
+                    </table>
+                    <br>
+                   
+                    <!-- Footer Section -->
+                    <div>
+                        For Dheyma Global Logistic
+                        <br><br><br><br>
+                        Authorized Signature
+                    </div>
+
+
+
+                    <!-- //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////// -->
+
+
+
+                    <hr style="width: 100%; border: 0; border-top: 1px dashed #000; margin: 10px 0;">
+                    <!-- Header Section -->
+                    <div style="text-align: center; margin-bottom: 15px;">
+                        <h2 style="margin: 0; font-size: 18px; line-height: 0.6;">Cash Memo</h2>
+
+                        <p style="margin: 5px 0; font-weight: bold; line-height: 0.6; font-size: 15px;">Dheyma Global
+                            Logistic</p>
+                        <?php echo "Contact:".$this->memoObj->getColumn($names['memo_dtl'],'contact')?> |
+                        <?php  echo "Location:" . $this->memoObj->getColumn($names['memo_dtl'],'location')?> |
+                        <?php  echo "Email:" . $this->memoObj->getColumn($names['memo_dtl'],'email') ?>
+                    </div>
+
+                    <div style="text-align: left;">
+                        <strong>Cash Memo No:</strong> <span class="red">
+
+                            <?php echo  "DGL/Memo/". $names['cashmemo_no']; ?>
+
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+
+                            Date: <b
+                                class="red"><?php echo $this->dateformat($date) . ' to ' . $this->dateformat($end); ?></b>
+
+                    </div>
+                    <!-- Customer Information -->
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin: 5px 0;">
+                        <!-- Left Section: Name, Address, Contact -->
+                        <div style="line-height: 0.6;">
+                            <!-- Adjust line-height as needed -->
+                            <p style="margin: 5px 0;">
+                                <strong>Name:</strong> <span><?= htmlspecialchars($names['name']); ?></span>
+                            </p>
+                            <p style="margin: 5px 0;">
+                                <strong>Address:</strong> <span><?= htmlspecialchars($names['address']); ?></span>
+                            </p>
+                            <p style="margin: 5px 0;">
+                                <strong>Contact:</strong> <span><?= htmlspecialchars($names['contact']); ?></span>
+                            </p>
+                            <p style="margin: 5px 0;">
+                                <strong>GST No#:</strong> C10084728
+                            </p>
+                        </div>
+
+
+                    </div>
+
+
+                    <!-- Table Section -->
+                    <table class="table"
+                        style="width: 100%; border-collapse: collapse; border: 1px solid black; font-size: 11px;">
+                        <thead style="background-color: #f2f2f2; text-align: left; border-bottom: 2px solid black;">
+                            <tr>
+                                <th style="border: 1px solid black; padding: 6px; text-align: center; width: 40px;">
+                                    <strong>SN</strong>
+                                </th>
+                                <th style="border: 1px solid black; padding: 6px;">
+                                    <strong>Particular</strong>
+                                </th>
+                                <th style="border: 1px solid black; padding: 6px; text-align: center;">
+                                    <strong>Unit</strong>
+                                </th>
+                                <th style="border: 1px solid black; padding: 6px; text-align: center;">
+                                    <strong>Rate (Nu)</strong>
+                                </th>
+                                 <th style="border: 1px solid black; padding: 6px; text-align: center;">
+                                    <strong>GST Charged</strong>
+                                </th>
+                              
+                                <th style="border: 1px solid black; padding: 6px; text-align: center;">
+                                    <strong>Total (Nu)</strong>
+                                </th>
+                                  <th style="border: 1px solid black; padding: 6px; text-align: center;">
+                                    <strong>Grand Total (Nu)</strong>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+
+                            <?php
+                    $sl = 1;
+                   $totalRate=0;
+$totalGst=0;
+$grandTotal=0;
+                 
+                        foreach (  $item as $item):
+                           $totalRate = $particulars['total'];
+                            $totalGst += $particulars['gstcharged'];
+                            $grandTotal += $particulars['grandtotal'];
+                    ?>
+                            <tr>
+                                <td style="border: 1px solid black; padding: 6px; text-align: center; width: 40px;">
+                                    <?php echo $sl++; ?>
+                                </td>
+                                <td style="border: 1px solid black;text-align: justify; ">
+                                    <?php echo $this->subhObj->getColumn($item['subhead'],'name'); ?></td>
+
+                                </td>
+                                <td style="border: 1px solid black; padding: 6px; text-align: center;">
+                                    <?php echo $item['quantity']; ?>
+                                </td>
+                                <td style="border: 1px solid black; padding: 6px; text-align: center;">
+                                    <?php echo $particulars['rate']; ?>
+                                </td>
+                                  <td style="border: 1px solid black; padding: 6px; text-align: center;"><?php echo number_format($particulars['gstcharged'],2); ?></td>
+
+                                <td style="border: 1px solid black; padding: 6px; text-align: center;"><?php echo number_format($particulars['total'],2); ?></td>
+                                <td style="border: 1px solid black; padding: 6px; text-align: center;"><?php echo number_format($particulars['grandtotal'],2); ?></td>
+                              
+                            </tr>
+                           <?php endforeach; ?>
+                            <tr>
+                                <th colspan="6"
+                                    style="text-align: right; padding: 6px; border: 1px solid black; font-weight: bold;">
+                                    TOTAL
+                                </th>
+                                  <th style="text-align: center; padding: 6px; border: 1px solid black;">
+                                    <?= number_format($totalRate, 2); ?>
+                                </th>
+                              
+                            </tr>
+                            
+                             <tr>
+                                <th colspan="6"
+                                    style="text-align: right; padding: 6px; border: 1px solid black; font-weight: bold;">
+                                   Grand Total
+                                </th>
+                                  <th style="text-align: center; padding: 6px; border: 1px solid black;">
+                                    <?= number_format($grandTotal, 2); ?>
+                                </th>
+                            <tr>
+                                <th colspan="7"
+                                    style="text-align: right; padding: 6px; border: 1px solid black; font-style: italic;">
+                                  Ngultrum <?= numberToWords($grandTotal); ?>
+                                </th>
+
+                            </tr>
+                        </tbody>
+                    </table>
+                    <br>
+
+                    <!-- Footer Section -->
+                    <div>
+                        For Dheyma Global Logistic
+                        <br><br><br><br>
+                        Authorized Signature
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-7">
+                        </div>
+                        <div class="col-lg-5" style="text-align: right">
+                            <?php if ($status != 4): ?>
+                            <!-- Only show these buttons if the status is not 4 (not committed) -->
+                            <a href="<?php echo $this->url('export', array('action'=>'commit', 'id'=>$id));?>"
+                                class="btn btn-danger">
+                                <i class="fa fa-thumbs-o-up"></i> Commit
+                            </a>
+                            <a href="<?php echo $this->url('export', array('action'=>'editcashmemo', 'id'=>$id));?>"
+                                class="btn btn-info">
+                                <i class="fa fa-pencil-square-o"></i> Edit
+                            </a>
+                            <?php endif; ?>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script type="text/javascript">
+        $(document).ready(function() {
+            $('#print').gentcpdf({
+                content: '#print-content',
+                src: "<?php echo $this->url('print', ['action' => 'indexs']); ?>",
+                orentation: "P",
+                size: 'A4',
+            });
+        });
+        </script>

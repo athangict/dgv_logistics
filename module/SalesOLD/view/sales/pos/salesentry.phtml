@@ -1,0 +1,1284 @@
+<?php
+ /**
+  * view batches from Sales/PosController/salesentryAction
+  */
+   $this->headTitle($this->title);
+?>
+<?php
+$credit='';
+$cheque_no='';
+	if(!empty($sales)):
+		//print_r($sales);
+		foreach($sales as $sale):
+			extract($sale);
+			$draft_sales_id = $id;
+			$draft_sales_no = $sales_no;
+			$source_loc = $location;
+		endforeach;
+	endif; 
+?>
+<div class="row">
+	<div class="col-lg-12">
+		<form id="#form" method="post" action="<?php echo $this->url('pos', array('action' => 'salesentry')); ?>"  enctype="multipart/form-data" >
+			<input type="hidden" value="<?php echo $draft_sales_id;?>" name="draft_sales_id" id="draft_sales_id" />
+			<input type="hidden" value="<?php echo $draft_sales_no;?>" name="draft_sales_no" id="draft_sales_no" />
+			<div class="widget-box transparent">
+				<div class="widget-header widget-header-small">
+					<h3 class="widget-title grey lighter">
+						<i class="ace-icon fa fa-shopping-cart red"></i>
+						Sales Entry
+					</h3>
+					<div class="widget-toolbar hidden-xs">
+						<a target="_blank" href="<?php echo $this->url('pos', array('action'=>'salesrecord'));?>" class="blue">
+						   <i class="ace-icon fa fa-list-ol"></i> Sales Record
+						</a>		    
+					</div>
+				</div>
+				<div class="widget-body">
+					<div class="space-6"></div>
+					<div class="row">
+						<div class="form-group col-sm-2">
+							<label for="sales_date" class="control-label">Sales Date</label>
+							<div class="date input-group" id="sales_date" data-date="<?php echo date('Y-m-d');?>" data-date-format="yyyy-mm-dd" >
+								<input class="form-control span2" name="sales_date" id="sales_date" type="text" value="<?php echo date('Y-m-d');?>" placeholder="Sales Date" readonly required>
+								<span class="input-group-addon add-on"><i class="fa fa-calendar"></i></span>
+							</div>
+						</div>
+						<div id="display_only">
+							<div class="form-group col-sm-2">
+								<label for="payment_type" class="control-label">Payment Mode</label>
+								<select class="form-control" name="payment_type" id="payment_type" data-placeholder="Select">
+									<?php 
+										$selected1 = ($payment_type == 1 || $payment_type == "" || $payment_type == 0)?"selected":"";
+										$selected2 = ($payment_type == 2)?"selected":"";
+									?>
+									<option value=""></option>
+									<option value="1" <?php echo $selected1;?>>Cash</option>
+									<option value="2" <?php echo $selected2;?>>Cheque</option>
+								</select>
+							</div>
+							<div class="form-group col-sm-2">
+								<label for="cheque_no" class="control-label">Cheque no.</label>
+								<input type="text" class="form-control" name="cheque_no" id="cheque_no" value="<?php echo $cheque_no;?>" required placeholder="Cheque no"/>
+							</div>
+						</div>
+						<div id="credit">
+							<div class="form-group col-sm-2">
+								<label for="d_payment_type" class="control-label">Payment Mode</label>
+								<select class="form-control" name="d_payment_type" id="d_payment_type" data-placeholder="Select" readonly >
+									<option value=""></option>
+								</select>
+							</div>
+							<div class="form-group col-sm-2">
+								<label for="d_cheque_no" class="control-label">Cheque no.</label>
+								<input type="text" class="form-control" name="d_cheque_no" id="d_cheque_no" placeholder="Cheque no" readonly />
+							</div>
+						</div>
+						<div class="form-group col-sm-2">
+							<label for="credit" class="control-label">Credit</label>
+							<div class="radio">
+							<?php
+								$checked1 = ($credit == 1)?"checked":"";
+								$checked2 = ($credit == 0 || $credit == "")?"checked":"";  
+							?>
+								<label> 
+									<input class="ace" type="radio" name=credit id="credit" value="1" <?php echo $checked1;?>/>
+									<span class="lbl"> Yes </span>
+								</label> 
+								<label> 
+									<input class="ace" type="radio" name="credit" id="credit" value="0" <?php echo $checked2;?>/> 
+									<span class="lbl"> No </span>
+								</label>
+							</div>
+						</div>
+						<div id="credit">
+							<div class="form-group col-sm-2">
+								<label for="customer" class="control-label">Customer</label>
+								<select class="form-control" id="customer" name="customer" data-placeholder="Select" required >
+									<option value="0" <?php echo ($customer=='' || $customer==0)?"selected":""?>></option>
+									<?php foreach($customers as $customer_row):
+										$selected_cus = ($customer_row['id'] == $customer)?"selected":"";
+									?>
+										<option value="<?php echo $customer_row['id']?>" <?php echo $selected_cus;?> >
+											<?php echo $customer_row['code'];?>
+										</option>
+									<?php endforeach;?>
+								</select>
+							</div>
+							<div class="form-group col-sm-2">
+								<label for="due_date" class="control-label">Due Date</label>
+								<div class="date input-group" id="due_date" data-date="<?php echo date('Y-m-d');?>" data-date-format="yyyy-mm-dd" >
+									<input class="form-control span2" name="due_date" id="due_date" type="text" placeholder="Due Date" value="<?php echo ($due_date == "")?date('Y-m-d', strtotime("+30 days")):$due_date;?>" required readonly >
+									<span class="input-group-addon add-on"><i class="fa fa-calendar"></i></span>
+								</div>
+							</div>
+						</div>
+						<div id="display_only">
+							<div class="form-group col-sm-2">
+								<label for="d_customer" class="control-label">Customer</label>
+								<select class="form-control" id="d_customer" name="d_customer" data-placeholder="Select" readonly >
+									<option value=""></option>
+								</select>
+							</div>
+							<div class="form-group col-sm-2">
+								<label for="d_due_date" class="control-label">Due Date</label>
+								<div class="date input-group" id="d_due_date" data-date="<?php echo date('Y-m-d');?>" data-date-format="yyyy-mm-dd" >
+									<input class="form-control span2" name="d_due_date" id="d_due_date" type="text" placeholder="Due Date" readonly >
+									<span class="input-group-addon add-on"><i class="fa fa-calendar"></i></span>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="row">
+						<div class="form-group col-sm-2">
+							<label for="location" class="control-label">Location </label>
+							<select class="form-control" name="location" id="location" data-placeholder="Select" required >
+								<option value=""></option>
+								<?php foreach($this->locationObj->get(array('l.location_type'=>array(1,2,7,8)),$admin_location) as $location):
+									$loc_selected = ($source_loc == $location['id'])?'selected':'';?>
+									<option value="<?php echo $location['id'];?>" <?php echo $loc_selected;?>>
+										<?php echo $location['location'];?>
+									</option>
+								<?php endforeach; ?>
+							</select>
+						</div>
+						<div class="form-group col-sm-2">
+							<label for="sales_person" class="control-label">Sales Person</label>
+							<select class="form-control" name="sales_person" id="sales_person" data-placeholder="Select" required >
+								<option value=""></option>
+								<?php foreach($employees as $employee):
+									$selected_emp = ($salesperson == $employee['id'])?'selected':'';
+									?>
+									<option value="<?php echo $employee['id'];?>" <?php echo $selected_emp;?>>
+										<?php echo $employee['full_name'].'|'.$employee['position_title'];?>
+									</option>
+								<?php endforeach;?>
+							</select>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-sm-12">
+							<div>
+								<table class="table" id="trdetails_table">
+									<thead>
+										<tr>
+											<th>Item</th>
+											<th>Batch</th>
+											<th>UOM</th>
+											<th>Rate</th>
+											<th>Stock Qty</th>
+											<th>Quantity</th>
+											<th>Discount</th>
+											<th>Amount</th>
+											<th></th>
+										</tr>
+									</thead>
+									<tbody>
+										<?php 
+										if(!empty($sales_dtls)):
+											$movingitems = $this->movingitemObj->getSaleItems(array('m.location'=>$source_loc),$assigned_act_array);
+											$batchs = $this->batchObj->getSaleItems(array('b.status'=>'3','d.location'=>$source_loc),$assigned_act_array);
+											foreach($sales_dtls as $sales_dtl): //echo "<pre>"; print_r($sales_dtl);
+										?>
+										<tr style="background-color:<?php echo (in_array($sales_dtl['item'],$zeroQty) && isset($sales_dtl['item']) && $sales_dtl['item'] > '0')?'#dff0d8':'';?>">
+											<td>
+												<div class="form-group">
+													<input type="hidden" value="<?php echo $sales_dtl['id'];?>" name="details_id[]" id="details_id" />
+													<select class="form-control" name="item[]" id="item" data-placeholder="Select" >
+														<option value=""></option>
+														<?php 
+															foreach($movingitems as $movingitem):
+																$selected_item =  ($movingitem['item'] == $sales_dtl['item'])?"selected":""; 
+														?>
+															<option value="<?php echo $movingitem['item'];?>" <?php echo $selected_item;?>>
+																<?php echo $this->itemObj->getColumn($movingitem['item'],'code');?>
+															</option>
+														<?php endforeach;?>
+														<?php 
+															foreach($batchs as $batch):
+																//if($batch['end_date'] == "0000-00-00" || $batch['end_date'] == ""):
+																	$selected_batch_item = ($batch['item_id'] == $sales_dtl['item'])?"selected":"";
+														?>
+																<option value="<?php echo $batch['item_id'];?>" <?php echo $selected_batch_item;?>>
+																	<?php echo $batch['item'];?>
+																</option>
+														<?php	//endif; 
+															endforeach;?>
+													</select>
+												</div>
+											</td>
+											<td>
+												<div class="form-group">
+													<select class="form-control" name="batch[]" id="batch" data-placeholder="Select" >
+														<option value=""></option>
+														<?php if($sales_dtl['batch']==0):?>
+														<option value="0" selected >N/A</option>
+														<?php
+														else:
+														$item_batch = $this->batchObj->get(array('item'=>$sales_dtl['item']));
+															foreach($item_batch as $batch):
+																//if($batch['end_date'] == "0000-00-00" || $batch['end_date'] == ""):
+																$selected_batch = ($batch['id']==$sales_dtl['batch'])?"selected":""
+														?>
+																<option value="<?php echo $batch['id'];?>" <?php echo $selected_batch;?>>
+																	<?php echo $batch['batch'];?>
+																</option>
+														<?php //endif; 
+														endforeach; endif;?>
+													</select>
+												</div>
+											</td>
+											<td>
+												<div class="form-group">
+													<select class="form-control" name="uom[]" id="uom" data-placeholder="Select" >
+														<option value=""></option>
+														<?php 
+															$basic_uom = $this->itemObj->getColumn($sales_dtl['item'],'uom');
+																$selected = ($basic_uom==$sales_dtl['uom'])?"selected":"";
+														?>
+															<option value="<?php echo $basic_uom;?>" <?php echo $selected;?>>
+																<?php echo $this->uomObj->getColumn($basic_uom, 'code');?>
+															</option>
+														<?php   
+															$itemuoms = $this->itemuomObj->get(array('ui.item' => $sales_dtl['item']));
+															foreach($itemuoms as $uom):
+																$selected = ($uom['uom']==$sales_dtl['uom'])?"selected":"";
+														?>
+															<option value="<?php echo $uom['uom'];?>" <?php echo $selected;?>>
+																<?php echo $uom['uom_code'];?>
+															</option>
+														<?php endforeach;?>
+													</select>
+												</div>
+											</td>
+											<td>
+												<div class="form-group">
+													<input class="form-control" type="text" name="rate[]" id="rate" value="<?php echo $sales_dtl['rate'];?>" size="5" />												</div>
+											</td>
+											<td>
+												<div class="form-group">
+													<?php 
+														$item_valuation = $this->itemObj->getColumn($sales_dtl['item'],'valuation');
+														$basic_uom = $this->itemObj->getColumn($sales_dtl['item'],'uom');
+														$selected_uom_conversion = $this->itemuomObj->getColumn(array('item'=>$sales_dtl['item'],'uom'=>$sales_dtl['uom']),'conversion');
+														$selected_uom_conversion = (!is_numeric($selected_uom_conversion))?"1":$selected_uom_conversion;
+														if($item_valuation == 0 ){
+															$batch_uom = $this->batchObj->getColumn($sales_dtl['batch'],'uom');
+															$batch_uom_conversion = $this->itemuomObj->getColumn(array('item'=>$sales_dtl['item'],'uom'=>$batch_uom),'conversion');
+															$batch_uom_conversion = (!is_numeric($batch_uom_conversion))?"1":$batch_uom_conversion;
+															
+															$stock_qty = $this->batchdltObj->getColumn(array('batch'=>$sales_dtl['batch'],'location'=>$source_loc),'quantity');
+															$basic_qty = ($batch_uom == $basic_uom)?$stock_qty: $stock_qty * $batch_uom_conversion;
+		
+															$converted_qty = ($basic_uom == $sales_dtl['uom'])?$basic_qty: $basic_qty / $selected_uom_conversion;
+														}else{
+															$batch_uom = $this->movingitemObj->getColumn(array('item' => $sales_dtl['item'], 'location' => $source_loc),'uom');
+															$batch_uom_conversion = $this->itemuomObj->getColumn(array('item'=>$sales_dtl['item'],'uom'=>$batch_uom),'conversion');
+															$batch_uom_conversion = (!is_numeric($batch_uom_conversion))?"1":$batch_uom_conversion;
+															
+															$stock_qty = $this->movingitemObj->getColumn(array('item'=>$sales_dtl['item'],'location'=>$source_loc),'quantity');
+															$basic_qty = ($batch_uom == $basic_uom)?$stock_qty: $stock_qty * $batch_uom_conversion;
+															$converted_qty = ($basic_uom == $sales_dtl['uom'])?$basic_qty: $basic_qty / $selected_uom_conversion;
+														}
+													?>
+													<input class="form-control" type="text" name="stock_qty[]" id="stock_qty" value="<?php echo $converted_qty;?>" size="5" readonly />
+												</div>
+											</td>
+											<td>
+												<div>
+													<?php 
+														if($stock_qty < $sales_dtl['quantity']){
+															$quantity = '0.00';
+														}else{
+															$quantity = $sales_dtl['quantity'];
+														}
+													?>
+													<input class="form-control" type="text" name="quantity[]" id="quantity" value="<?php echo $quantity;?>" size="5"/>
+												</div>
+											</td>
+											<td>
+												<div class="form-group">
+													<input type="hidden" name="scheme_dtls[]" id="scheme_dtls" value="<?php echo $sales_dtl['scheme_dtls'];?>" />
+													<?php 
+													$scheme_id = $this->schemedtlsObj->getColumn($sales_dtl['scheme_dtls'],'scheme');
+													$scheme_type = $this->schemeObj->getColumn($scheme_id,'scheme_type');
+														if($scheme_type == '1' || $scheme_type == '4'|| $scheme_type == '7' ):
+															$discount_qty = "0.00";
+														else:
+															$discount_qty = $sales_dtl['discount_qty'];
+														endif;
+													?>
+													<input class="form-control" type="text" name="discount[]" id="discount" value="<?php echo $discount_qty;?>" size="5" readonly/>
+												</div>
+											</td>
+											<td>
+												<div class="form-group">
+													<input class="form-control" type="text" name="amount[]" id="amount" value="0.00" size="5" readonly/>
+												</div>
+											</td>
+											<td></td>
+										</tr>
+										<?php endforeach; else:?>
+										<tr>
+											<td>
+												<div class="form-group">
+													<select class="form-control" name="item[]" id="item" data-placeholder="Select" >
+														<option value=""></option>
+													</select>
+												</div>
+											</td>
+											<td>
+												<div class="form-group">
+													<select class="form-control" name="batch[]" id="batch" data-placeholder="Select" >
+														<option value=""></option>
+													</select>
+												</div>
+											</td>
+											<td>
+												<div class="form-group">
+													<select class="form-control" name="uom[]" id="uom" data-placeholder="Select" >
+														<option value=""></option>
+													</select>
+												</div>
+											</td>
+											<td>
+												<div class="form-group">
+													<input class="form-control" type="text" name="rate[]" id="rate" value="0.00" size="5" />
+												</div>
+											</td>
+											<td>
+												<div class="form-group">
+													<input class="form-control" type="text" name="stock_qty[]" id="stock_qty" value="0.00" size="5" readonly />
+												</div>
+											</td>
+											<td>
+												<div class="form-group">
+													<input class="form-control" type="text" name="quantity[]" id="quantity" value="0.00" size="5"/>
+												</div>
+											</td>
+											<td>
+												<div class="form-group">
+													<input type="hidden" name="scheme_dtls[]" id="scheme_dtls" />
+													<input class="form-control" type="text" name="discount[]" id="discount" value="0.00" size="5" />
+												</div>
+											</td>
+											<td>
+												<div class="form-group">
+													<input class="form-control" type="text" name="amount[]" id="amount" value="0.00" size="5" />
+												</div>
+											</td>
+											<td></td>
+										</tr>
+										<?php endif;?>
+									</tbody>
+								</table>
+							</div>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-lg-8">
+							<div class="space-12"></div>
+							<div class="space-12"></div>
+							<h5 style="color:#2679B5"><i class="fa fa-flag"></i> Free Items if Any:</h5>
+						</div>
+						<div class="col-lg-2">
+							<div class="form-group">
+								<label for="total_discount" class="control-label">Total Discount</label>
+								<input type="text" class="form-control" name="total_discount" value="0.00" id="total_discount" />
+							</div>
+						</div>
+						<div class="col-lg-2">
+							<div class="form-group">
+								<label for="total_amount" class="control-label">Total Amount</label>
+								<input type="text" class="form-control" name="total_amount" value="0.00" id="total_amount" required />
+							</div>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-sm-7">
+							<div>
+								<table class="table table-striped table-bordered table-condensed" id="free_itemtable">	
+									<thead>
+										<tr>
+											<th>Free Item</th>
+											<th>UOM</th>
+											<th>Quantity</th>
+											<th>On Purchase (Item)</th>
+										</tr>
+									</thead>
+									<tbody style="font-size: 14px">
+										<?php 
+										if(!empty($sales_dtls)):
+											foreach($sales_dtls as $sales_dtl): //echo "<pre>"; print_r($sales_dtl);
+												if($stock_qty > $sales_dtl['quantity']):
+															
+												$scheme_id = $this->schemedtlsObj->getColumn($sales_dtl['scheme_dtls'],'scheme');
+												$scheme_type = $this->schemeObj->getColumn($scheme_id,'scheme_type');
+													if($scheme_type == '1' || $scheme_type == '4' || $scheme_type == '7'):
+										?>
+												<tr data-item = "<?php echo $sales_dtl['item'];?>">
+													<td>
+														<input type="hidden" name="free_item_id[]" id="free_item_id" value="<?php echo $sales_dtl['free_item'];?>" />
+														<?php echo $this->itemObj->getColumn($sales_dtl['free_item'],'code');?>
+													</td>
+													<td>
+														<input type="hidden" name="free_item_uom_id[]" id="free_item_uom_id" value="<?php echo $sales_dtl['free_item_uom'];?>" />
+														<?php echo $this->uomObj->getColumn($sales_dtl['free_item_uom'],'code');?>
+													</td>
+													<td>
+														<input type="hidden" name="free_item_qty[]" id="free_item_qty" value="<?php echo $sales_dtl['discount_qty'];?>" />
+														<?php echo $sales_dtl['discount_qty'];?>
+													</td>
+													<td>
+														<input type='hidden' name='sales_item[]' id='sales_item' value='<?php echo $sales_dtl['item'];?>'/>
+														<?php echo $this->itemObj->getColumn($sales_dtl['item'],'code');?>
+													</td>
+												</tr>
+										<?php 		endif;
+												endif; 
+											endforeach; 
+										endif;?>
+									</tbody>
+								</table> 
+							</div>
+						</div>
+						<div class="col-sm-2"></div>
+						<div class="col-sm-3">
+							<div class="row">
+								<div class="col-lg-12">
+									<button type="submit" class="btn btn-primary" ><i class="fa fa-money"></i> Commit Sales </button>
+									<button type="reset" class="btn btn-danger" id="reset" ><i class="fa fa-refresh"></i> Reset </button>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</form>
+	</div>
+</div>
+<script>
+$(function(){
+	$('#due_date').datepicker();
+	$('#sales_date').datepicker();
+	/*** Form Validation ***/
+	const fv = FormValidation.formValidation(document.getElementById('#form'), {
+		fields: {
+			'sales_date': {
+				validators: {
+					notEmpty: {
+						message: 'Please select sales date'
+					}
+				}
+			},
+			'payment_type': {
+				validators: {
+					notEmpty: {
+						message: 'Please select payment type'
+					}
+				}
+			},
+			'credit': {
+				validators: {
+					notEmpty: {
+						message: 'Please select credit'
+					}
+				}
+			},
+			'total_discount': {
+				validators: {
+					notEmpty: {
+						message: 'Please provide total discount'
+					},
+					numeric: {
+						message: 'Please provide numeric value'
+					},
+				}
+			},
+			'total_amount': {
+				validators: {
+					notEmpty: {
+						message: 'Please provide total amount'
+					},
+					numeric: {
+						message: 'Please provide numeric value'
+					},
+				}
+			},
+			'location': {
+				validators: {
+					notEmpty: {
+						message: 'Please select location'
+					},
+				}
+			},
+			'sales_person': {
+				validators: {
+					notEmpty: {
+						message: 'Please select sales_person'
+					},
+				}
+			},
+		},
+		plugins: {
+			trigger: new FormValidation.plugins.Trigger(),
+			bootstrap3: new FormValidation.plugins.Bootstrap3(),
+			submitButton: new FormValidation.plugins.SubmitButton(),
+			defaultSubmit: new FormValidation.plugins.DefaultSubmit(),
+		},
+	}).on('core.element.validated', function (e) {
+		if (e.valid) {
+			$('div#'+ e.field.replace('[]','') +'_chosen').removeClass('is-invalid');
+			$('div#'+ e.field.replace('[]','') +'_chosen').addClass('is-valid');
+		} else {
+			$('div#'+ e.field.replace('[]','') +'_chosen').removeClass('is-valid');
+			$('div#'+ e.field.replace('[]','') +'_chosen').addClass('is-invalid');
+		}
+	});
+	$('#due_date').on('changeDate',function(){
+		$('form').formValidation('revalidateField', $(this).attr('id'));
+	});
+	$('#sales_date').on('changeDate',function(){
+		var tr_id =0;
+		var parentObj = $('#trdetails_table');
+		parentObj.find("tbody tr").each(function(){
+			var cur_obj = $(this).attr('id',++tr_id);
+			//console.log(cur_obj);
+			sl_reset(cur_obj);
+		});
+		$('form').formValidation('revalidateField', $(this).attr('id'));
+	});
+	/*** on change of location ***/
+	$('select#location').on('change', function(){
+		var tr_id =0;
+		var parentObj = $('#trdetails_table');
+		parentObj.find("tbody tr").each(function(){
+			var cur_obj = $(this).attr('id',++tr_id);
+			//console.log(cur_obj);
+			sl_reset(cur_obj);
+		});
+		$('form').formValidation('revalidateField', $(this).attr('id'));
+		$.post(
+			"<?php echo $this->url('pos', array('action' => 'getsalesperson'));?>",
+			{
+				location: $(this).val(),
+			},
+			function(data){
+				//console.log(data);
+				$('#sales_person').html(data.sales_person);
+				$('#sales_person option:selected').removeAttr('selected');
+				$('#sales_person option[value='+data.selected_emp+']').attr('selected', 'selected');
+				$('#sales_person').trigger('chosen:updated');
+				$('select.tr-item').html(data.items);
+				$('select.tr-item').trigger('chosen:updated');
+			},
+			'json'
+		)
+	});
+	/*** onChange of Credit ***/
+	//alert($('input[name="credit"]:checked').val());
+	if($('input[name="credit"]:checked').val() == '0'){
+		$('div#credit').hide();
+		$('div#display_only').show();
+	}else{
+		$('div#credit').show();
+		$('div#display_only').hide();
+		$('form').formValidation('validateField',$('#customer'));
+		$('form').formValidation('validateField',$('#due_date'));
+	}
+	
+	$("input[name='credit']").change(function(e){
+		if($(this).val() == '1') {
+			$('div#credit').show();
+			$('div#display_only').hide();
+		} else {
+			$('div#credit').hide();
+			$('div#display_only').show();
+		}
+	});
+	
+	/*** onChange of payment_type ***/
+	if($('#payment_type').val() == '1'){
+		$('#cheque_no').attr('disabled','disabled');
+	}else{
+		$("#cheque_no").removeAttr('disabled');
+		$('form').formValidation('validateField',$('#cheque_no'));
+	}
+	
+	$('#payment_type').on('change',function(){
+		if($(this).val() == '1'){
+			$('#cheque_no').attr('disabled','disabled');
+		}else{
+			$("#cheque_no").removeAttr('disabled');
+		}
+	});
+	
+	/*** onClick of Reset ***/
+	$('#reset').on('click',function(){
+		location.assign("<?php echo $this->url('pos', array('action' => 'salesentry'));?>");
+	});
+	
+	/*** onClick of Fields ***/
+	$('#paid_amount').on('click',function(){
+		$(this).val("");
+	});
+	
+	var tr_id =0;
+	var parentObj = $('#trdetails_table');
+	parentObj.wrap("<div style='overflow-x:scroll;margin-bottom:5px;'> </div>");
+	parentObj.find("tbody tr").each(function(){
+		$(this).attr('id',++tr_id);			
+		$(this).find('div.chosen-search input').each(function(){
+			$(this).addClass('ch-search');
+		});
+		$(this).find('div.chosen-container .chosen-drop').each(function(){
+			$(this).css({'position':'relative'});
+		});
+		$(this).find(':input').not('input.ch-search').each(function(){
+			var old_id = $(this).attr('id');
+			var new_id=(old_id.lastIndexOf('-') > 0)? old_id.substr(0, old_id.lastIndexOf('-')): old_id;
+			$(this).attr('id',new_id+'-'+tr_id);
+			$(this).addClass('tr-'+new_id);
+			//$('form').formValidation('addField', $(this));
+		});
+		
+		$(this).find('input.tr-barcode').each(function(){
+			$(this).bind('change', function(){
+				var id = $(this).closest('tr').attr('id');
+				var cur_val = $(this).val();
+				var lastRow = $(this).closest("tbody").find("tr:last").attr('id');
+				$.when(
+					$.post(
+						"<?php echo $this->url('pos', array('action' => 'getitemdetails'));?>",
+						{
+							barcode: $(this).val(),
+							sales_date: $('input#sales_date').val(),
+							location: $('#location').val(),
+						},
+						function(data){
+							//console.log(data);
+							$('#item-'+id).html(data.item);
+							$('#item-'+id).trigger('chosen:updated');
+							$('#batch-'+id).html(data.batch);
+							$('#batch-'+id+' option:selected').removeAttr('selected');
+							$('#batch-'+id+' option[value='+data.latest_batch+']').attr('selected', 'selected');
+							$('#batch-'+id).trigger('chosen:updated');
+							$('#uom-'+id).html(data.uom);
+							$('#uom-'+id+' option:selected').removeAttr('selected');
+							$('#uom-'+id+' option[value='+data.batch_uom+']').attr('selected', 'selected');
+							$('#uom-'+id).trigger('chosen:updated');
+							$('#rate-'+id).val(data.rate);
+							$('#stock_qty-'+id).val(data.stock_qty);
+						},
+						'json'
+					)
+				).done(function(){
+					var cur_obj = $('#barcode-'+id).closest('tr');		
+					var flag = true;
+					if(cur_val == $(this).val()){
+							flag = false;
+					}
+					if(flag){
+						if (id == lastRow){
+							sl_addrow(parentObj);
+						}
+					}else{
+						sl_reset(cur_obj);	
+					}
+				});	
+			});
+		});
+		
+		$(this).find('select.tr-item').each(function(){
+			$(this).bind('change', function(){
+				var id = $(this).closest('tr').attr('id');
+				var cur_val = $(this).val();
+				var lastRow = $(this).closest("tbody").find("tr:last").attr('id');
+				//console.log($(this).val());
+				$.when(
+					$.post(
+						"<?php echo $this->url('pos', array('action' => 'getitem'));?>",
+						{
+							item_id: $(this).val(),
+							sales_date: $('input#sales_date').val(),
+							location: $('#location').val(),
+						},
+						function(data){
+							//console.log(data);
+							$('#batch-'+id).html(data.batch);
+							$('#batch-'+id+' option:selected').removeAttr('selected');
+							$('#batch-'+id+' option[value='+data.latest_batch+']').attr('selected', 'selected');
+							$('#batch-'+id).trigger('chosen:updated');
+							$('#uom-'+id).html(data.uom);
+							$('#uom-'+id+' option:selected').removeAttr('selected');
+							$('#uom-'+id+' option[value='+data.batch_uom+']').attr('selected', 'selected');
+							$('#uom-'+id).trigger('chosen:updated');
+							$('#rate-'+id).val(data.rate);
+							$('#stock_qty-'+id).val(data.stock_qty);
+							$('#quantity-'+id).val('0.00');
+							$('#discount-'+id).val('0.00');
+							sl_calculation(parentObj,id);
+						},
+						'json'
+					)
+				).done(function(){
+					var cur_obj = $('#item-'+id).closest('tr');		
+					var flag = true;
+					$(document).find('select.tr-item').not('#item-'+id).each(function(){
+						if(cur_val == $(this).val()){
+							flag = false;
+						}
+					});
+					if(flag){
+						if (id == lastRow){
+							sl_addrow(parentObj);
+						}
+					}else{
+						sl_reset(cur_obj);
+					}
+				});
+			});
+		});
+		$(this).find('input.tr-quantity').each(function(){
+			$(this).bind('change', function(){
+				var id = $(this).closest('tr').attr('id');
+				var stock_qty = parseFloat($('#stock_qty-'+id).val());
+				
+				if(stock_qty < $(this).val()){
+					if($('#item-'+id).val() > 0){
+						alert('Stock Quantity is not Enough. Please Check!');
+					}else{
+						alert('Item to be sold not selected. Please Check!');
+					}
+					$('#quantity-'+id).val('0.00');
+				}
+				
+				$.post(
+					"<?php echo $this->url('pos', array('action' => 'getdiscount'));?>",
+					{
+						item_id: $('#item-'+id).val(),
+						batch_id: $('#batch-'+id).val(),
+						uom_id: $('#uom-'+id).val(),
+						quantity: $('#quantity-'+id).val(),
+						rate: $('#rate-'+id).val(),
+						sales_date: $('input#sales_date').val(),
+						location: $('#location').val(),
+					},
+					function(data){
+						//console.log(data.scheme_dtls);
+						$.each(data.scheme_dtls, function(index, data) {
+							//console.log(data.scheme_type);
+							var disct = (data.discount == '' || data.discount ==null)?"0.00":data.discount;
+							console.log(disct);
+							if(data.scheme_type == 1 || data.scheme_type == 4 || data.scheme_type == 7 ){
+								$('table#free_itemtable tbody').find('tr#'+id).each(function(){
+									$(this).remove();
+								});
+								var discount = $(data.discount).attr('id',id);
+								
+								$('table#free_itemtable tbody').append(discount);
+								$('#scheme_dtls-'+id).val(data.scheme_dtls);
+							}else if(data.scheme_type == 2 || data.scheme_type == 5 || data.scheme_type == 8){
+								$('#discount-'+id).val(disct);
+								$('#scheme_dtls-'+id).val(data.scheme_dtls);
+							}else if(data.scheme_type == 3 || data.scheme_type == 6 || data.scheme_type == 9){
+								$('#discount-'+id).val(disct);
+								$('#scheme_dtls-'+id).val(data.scheme_dtls);
+							}else{
+								$('#discount-'+id).val(disct);
+							}
+							
+							if(data.scheme_type == 2 || data.scheme_type == 5 || data.scheme_type == 8 || data.scheme_type == 3 || data.scheme_type == 6 || data.scheme_type == 9){
+								//alert("Scheme 2, 5, 8,3, 6, 9");
+								sl_amtCalculation(parentObj,disct,id);
+							}else if(data.scheme_type == 1 || data.scheme_type == 4 || data.scheme_type == 7){
+								//alert("Scheme 1 & 4, 7");
+								sl_calculation(parentObj,id);
+							}else{
+								//alert("No Scheme");
+								sl_calculation(parentObj,id);
+							}
+						});
+					},
+					'json'
+				);	
+			});
+		});
+		
+		$(this).find('select.tr-batch').each(function(){
+			$(this).bind('change', function(){
+				var id = $(this).closest('tr').attr('id');
+				//$('#uom-'+id).val('selectedIndex',0).trigger('chosen:updated');
+				$('#rate-'+id).val('0.00');
+				$('#quantity-'+id).val('0.00');
+				$('#discount-'+id).val('0.00');
+				$.post(
+					"<?php echo $this->url('pos', array('action' => 'getbatchchange'));?>",
+					{
+						item_id: $('#item-'+id).val(),
+						batch_id: $(this).val(),
+						location: $('#location').val(),
+					},
+					function(data){
+						//console.log(data);
+						$('#uom-'+id+' option:selected').removeAttr('selected');
+						$('#uom-'+id+' option[value='+data.batch_uom+']').prop('selected', 'selected');
+						
+						$('#uom-'+id).trigger('chosen:updated');
+						$('#rate-'+id).val(data.rate);
+						$('#stock_qty-'+id).val(data.stock_qty);
+						$('#quantity-'+id).val("0.00");
+						$('#discount-'+id).val("0.00");
+						sl_calculation(parentObj,id);
+						$('#free_itemtable tbody').find('tr#'+id).each(function(){ $(this).remove(); });
+					},
+					'json'
+				);	
+			});
+		});
+		
+		$(this).find('select.tr-uom').each(function(){
+			$(this).bind('change', function(){
+				var id = $(this).closest('tr').attr('id');
+				//alert($(this).val());
+				$.post(
+					"<?php echo $this->url('pos', array('action' => 'getuomchange'));?>",
+					{
+						item_id: $('#item-'+id).val(),
+						batch_id: $('#batch-'+id).val(),
+						uom_id: $(this).val(),
+						sales_date: $('input#sales_date').val(),
+						location: $('#location').val(),
+					},
+					function(data){
+						//console.log(data);
+						$('#rate-'+id).val(data.rate);
+						$('#stock_qty-'+id).val(data.stock_qty);
+						$('#quantity-'+id).val("0.00");
+						$('#discount-'+id).val("0.00");
+						sl_calculation(parentObj,id);
+						$('#free_itemtable tbody').find('tr#'+id).each(function(){ $(this).remove();});
+					},
+					'json'
+				);	
+			});
+		});
+		
+		sl_delbtn(parentObj);
+	});
+	var lastRow = parentObj.find("tbody tr:last").attr('id');
+	if ($('#item-'+lastRow).val() > 0){
+		sl_addrow(parentObj);
+	}	
+	sl_onLoadCal(parentObj);
+});
+
+function sl_addrow(obj){	
+	var lastRow = obj.find("tbody tr:last").attr('id');
+	var tmplt_row = obj.find("tbody tr:last").clone(true);
+	clone = tmplt_row.clone();
+	clone.find('div.chosen-container').each(function(){
+		$(this).remove();
+	});
+	clone.attr('id',++lastRow);
+	clone.removeAttr('style');
+	clone.find(':input').each(function(){
+		var old_id = $(this).attr('id');
+		var new_id=(old_id.lastIndexOf('-') > 0)? old_id.substr(0, old_id.lastIndexOf('-')): old_id;
+		$(this).attr('id',new_id+'-'+lastRow);
+		$(this).addClass('tr-'+new_id);
+		//$('form').formValidation('addField', $(this));
+	});
+	$('#'+obj.attr('id')+' tbody').append(clone);
+	sl_reset(clone);
+	
+	$('form select').chosen();//{ allow_single_deselect: true }
+	clone.find('div.chosen-container .chosen-drop').each(function(){
+		$(this).css({'position':'relative'});
+	});
+	clone.find('div.chosen-search input').each(function(){
+		$(this).addClass('ch-search');
+	});
+	
+	clone.find('input.tr-barcode').each(function(){
+		$(this).bind('change', function(){
+			var id = $(this).closest('tr').attr('id');
+			var cur_val = $(this).val();
+			var lastRow = $(this).closest("tbody").find("tr:last").attr('id');
+			$.when(
+				$.post(
+					"<?php echo $this->url('pos', array('action' => 'getitemdetails'));?>",
+					{
+						barcode: $(this).val(),
+						sales_date: $('input#sales_date').val(),
+						location: $('#location').val(),
+					},
+					function(data){
+						//console.log(data);
+						$('#item-'+id).html(data.item);
+						$('#item-'+id).trigger('chosen:updated');
+						$('#batch-'+id).html(data.batch);
+						$('#batch-'+id+' option:selected').removeAttr('selected');
+						$('#batch-'+id+' option[value='+data.latest_batch+']').attr('selected', 'selected');
+						$('#batch-'+id).trigger('chosen:updated');
+						$('#uom-'+id).html(data.uom);
+						$('#uom-'+id+' option:selected').removeAttr('selected');
+						$('#uom-'+id+' option[value='+data.batch_uom+']').attr('selected', 'selected');
+						$('#uom-'+id).trigger('chosen:updated');
+						$('#rate-'+id).val(data.rate);
+						$('#stock_qty-'+id).val(data.stock_qty);
+					},
+					'json'
+				)
+			).done(function(){
+				var cur_obj = $('#barcode-'+id).closest('tr');		
+				var flag = true;
+				$.when($(document).find('input.tr-barcode').not('#barcode-'+id).each(function(){
+					if(cur_val == $(this).val()){
+						flag = false;
+					}
+				})).done(function(){
+					if(flag){
+						if (id == lastRow){
+							sl_addrow(obj);
+						}
+					}else{
+						sl_reset(cur_obj);	
+					}
+				});
+			});
+		});
+	});
+	clone.find('select.tr-item').each(function(){
+		$(this).bind('change', function(){
+			var id = $(this).closest('tr').attr('id');
+			var cur_val = $(this).val();
+			var lastRow = $(this).closest("tbody").find("tr:last").attr('id');	
+			$.when(
+				$.post(
+					"<?php echo $this->url('pos', array('action' => 'getitem'));?>",
+					{
+						item_id: $(this).val(),
+						sales_date: $('input#sales_date').val(),
+						location: $('#location').val(),
+					},
+					function(data){
+						$('#batch-'+id).html(data.batch);
+						$('#batch-'+id+' option:selected').removeAttr('selected');
+						$('#batch-'+id+' option[value='+data.latest_batch+']').attr('selected', 'selected');
+						$('#batch-'+id).trigger('chosen:updated');
+						$('#uom-'+id).html(data.uom);
+						$('#uom-'+id+' option:selected').removeAttr('selected');
+						$('#uom-'+id+' option[value='+data.batch_uom+']').attr('selected', 'selected');
+						$('#uom-'+id).trigger('chosen:updated');
+						$('#rate-'+id).val(data.rate);
+						$('#stock_qty-'+id).val(data.stock_qty);
+						$('#quantity-'+id).val('0.00');
+						$('#discount-'+id).val('0.00');
+						sl_calculation(obj,id);
+					},
+					'json'
+				)
+			).done(function(){
+				var cur_obj = $('#item-'+id).closest('tr');		
+				var flag = true;
+				$.when($(document).find('select.tr-item').not('#item-'+id).each(function(){
+					if(cur_val == $(this).val()){
+						flag = false;
+					}
+				})).done(function(){
+					if(flag){
+						if (id == lastRow){
+							sl_addrow(obj);
+						}
+					}else{
+						sl_reset(cur_obj);	
+					}
+				});
+			});
+		});
+	});
+	clone.find('input.tr-quantity').each(function(){
+		$(this).bind('change', function(){
+			var id = $(this).closest('tr').attr('id');
+			var stock_qty = parseFloat($('#stock_qty-'+id).val());
+			if(stock_qty < $(this).val()){
+				if($('#item-'+id).val() > 0){
+					alert('Stock Quantity is not Enough. Please Check!');
+				}else{
+					alert('Item to be sold not selected. Please Check!');
+				}
+				$('#quantity-'+id).val('0.00');
+			}
+			$.post(
+				"<?php echo $this->url('pos', array('action' => 'getdiscount'));?>",
+				{
+					item_id: $('#item-'+id).val(),
+					batch_id: $('#batch-'+id).val(),
+					uom_id: $('#uom-'+id).val(),
+					quantity: $('#quantity-'+id).val(),
+					rate: $('#rate-'+id).val(),
+					sales_date: $('input#sales_date').val(),
+					location: $('#location').val(),
+				},
+				function(data){
+					//console.log(data.scheme_dtls);
+					$.each(data.scheme_dtls, function(index, data) {
+						//console.log(data.scheme_type);
+						var disct = (data.discount == '' || data.discount ==null)?"0.00":data.discount;
+						//console.log(disct);
+						if(data.scheme_type == 1 || data.scheme_type == 4 || data.scheme_type == 7){
+							$('table#free_itemtable tbody').find('tr#'+id).each(function(){
+								$(this).remove();
+							});
+							var discount = $(data.discount).attr('id',id);
+							
+							$('table#free_itemtable tbody').append(discount);
+							$('#scheme_dtls-'+id).val(data.scheme_dtls);
+						}else if(data.scheme_type == 2 || data.scheme_type == 5 || data.scheme_type == 8){
+							$('#discount-'+id).val(disct);
+							$('#scheme_dtls-'+id).val(data.scheme_dtls);
+						}else if(data.scheme_type == 3 || data.scheme_type == 6 || data.scheme_type == 9){
+							$('#discount-'+id).val(disct);
+							$('#scheme_dtls-'+id).val(data.scheme_dtls);
+						}else{
+							$('#discount-'+id).val(disct);
+						}
+						
+						if(data.scheme_type == 2 || data.scheme_type == 5 || data.scheme_type == 8 || data.scheme_type == 3 || data.scheme_type == 6 || data.scheme_type == 9){
+							//alert("Scheme 2, 5, 8,3,6,9");
+							sl_amtCalculation(obj,disct,id);
+						}else if(data.scheme_type == 1 || data.scheme_type == 4 || data.scheme_type == 7){
+							//alert("Scheme 1,4,7 ");
+							sl_calculation(obj,id);
+						}else{
+							//alert("No Scheme");
+							sl_calculation(obj,id);
+						}
+					});
+				},
+				'json'
+			);	
+		});
+		clone.find('select.tr-batch').each(function(){
+			$(this).bind('change', function(){
+				var id = $(this).closest('tr').attr('id');
+				//$('#uom-'+id).val('selectedIndex',0).trigger('chosen:updated');
+				$('#rate-'+id).val('0.00');
+				$('#quantity-'+id).val('0.00');
+				$('#discount-'+id).val('0.00');
+				$.post(
+					"<?php echo $this->url('pos', array('action' => 'getbatchchange'));?>",
+					{
+						item_id: $('#item-'+id).val(),
+						batch_id: $(this).val(),
+						location: $('#location').val(),
+					},
+					function(data){
+						//console.log(data);
+						$('#uom-'+id+' option:selected').removeAttr('selected');
+						$('#uom-'+id+' option[value='+data.batch_uom+']').prop('selected', 'selected');
+						$('#uom-'+id).trigger('chosen:updated');
+						$('#rate-'+id).val(data.rate);
+						$('#stock_qty-'+id).val(data.stock_qty);
+						$('#quantity-'+id).val("0.00");
+						$('#discount-'+id).val("0.00");
+						sl_calculation(obj,id);
+						$('#free_itemtable tbody').find('tr#'+id).each(function(){ $(this).remove(); });
+					},
+					'json'
+				);	
+			});
+		});
+		
+		clone.find('select.tr-uom').each(function(){
+			$(this).bind('change', function(){
+				var id = $(this).closest('tr').attr('id');
+				//alert($(this).val());
+				$.post(
+					"<?php echo $this->url('pos', array('action' => 'getuomchange'));?>",
+					{
+						item_id: $('#item-'+id).val(),
+						batch_id: $('#batch-'+id).val(),
+						uom_id: $(this).val(),
+						sales_date: $('input#sales_date').val(),
+						location: $('#location').val(),
+					},
+					function(data){
+						//console.log(data);
+						$('#rate-'+id).val(data.rate);
+						$('#stock_qty-'+id).val(data.stock_qty);
+						$('#quantity-'+id).val("0.00");
+						$('#discount-'+id).val("0.00");
+						sl_calculation(obj,id);
+						$('#free_itemtable tbody').find('tr#'+id).each(function(){ $(this).remove(); });
+					},
+					'json'
+				);	
+			});
+		});
+	});		
+	sl_delbtn(obj);
+};	
+function sl_delbtn(obj){
+	if(obj.find("tbody tr").length > 1){
+		delBtn = "<a value='Delete' class='btn btn-warning btn-xs delRow' style='margin-top:5px;' ><i class='fa fa-times'></i></a>";
+		obj.find("tbody tr").each(function(){
+			$(this).find("td:last").html(delBtn);			
+		});
+		obj.find("td a.delRow").each(function(){
+			$(this).click(function(){sl_delrow($(this).closest('tr'));});	
+		});
+	}
+	delBtn = "<a value='Delete' class='btn btn-warning btn-xs resetRow' style='margin-top:5px;' ><i class='fa fa-refresh'></i></a>";
+	obj.find("tbody tr td:last").html(delBtn);
+	obj.find("td a.resetRow").each(function(){
+		$(this).click(function(){sl_reset($(this).closest('tr'));});	
+	});
+			
+};	
+function sl_delrow(obj){
+	obj.find(':input[data-fv-field]').each(function() {
+		$('form').formValidation('removeField', $(this));
+	});
+	var tr_length = obj.parent().find('tr').length;
+	var tbody = obj.parent();
+	var del_id = obj.closest('tr').attr('id');
+	var del_item = obj.find('select#item-'+del_id).val();
+	
+	obj.closest("tr").remove();	
+	$('#free_itemtable tbody').find('tr#'+del_id).each(function(){ $(this).remove(); });
+	if($('#free_itemtable tbody tr#'+del_id).length == 0){
+		$('#free_itemtable tbody').find('tr[data-item = '+del_item+']').each(function(){ $(this).remove(); });
+	}
+	if(tr_length == 2){
+		var delBtn = "<a value='Delete' class='btn btn-warning btn-xs resetRow' style='margin-top:5px;' ><i class='fa fa-refresh'></i></a>";
+		tbody.find('tr').each(function(){$(this).find('td:last').html(delBtn);});
+		tbody.find('tr td a.resetRow').each(function(){
+			$(this).click(function(){sl_reset($(this).closest("tr"));});
+		});
+	}
+	sl_amtcal(tbody.parent());
+}
+
+function sl_onLoadCal(obj){
+	obj.find('tbody tr').each(function(){
+		var id = $(this).attr('id');
+		var rate = parseFloat($('#rate-'+id).val()).toFixed(2);
+		var quantity= parseFloat($('#quantity-'+id).val()).toFixed(2);
+		var discount= parseFloat($('#discount-'+id).val()).toFixed(2);
+		var amt = (rate * quantity) - discount;
+		$('#amount-'+id).val(parseFloat(amt).toFixed(2));
+	});
+
+	var netamt = 0;
+	obj.find('tbody tr').each(function(){
+		var id = $(this).attr('id');
+		netamt += parseFloat($('#amount-'+id).val());
+	});
+	var value = parseFloat(netamt).toFixed(2);//Math.ceil(netamt);
+	$('#total_amount').val(($.isNumeric(value))? value:'0.00');
+	$('#paid_amount').val(($.isNumeric(value))? value:'0.00');
+	
+	var netdiscount = 0;
+	obj.find('tbody tr').each(function(){
+		var id = $(this).attr('id');
+		netdiscount += parseFloat($('#discount-'+id).val());
+	});
+	var netdis = parseFloat(netdiscount).toFixed(2);
+	$('#total_discount').val(($.isNumeric(netdis))? netdis:'0.00');
+}
+
+function sl_amtCalculation(obj,discount,id){
+	var rate = parseFloat($('#rate-'+id).val()).toFixed(2);
+	var quantity= parseFloat($('#quantity-'+id).val()).toFixed(2);
+	
+	var amt = (rate * quantity) - discount;
+	
+	$('#amount-'+id).val(parseFloat(amt).toFixed(2));
+
+	var netamt = 0;
+	obj.find('tbody tr').each(function(){
+		var id = $(this).attr('id');
+		netamt += parseFloat($('#amount-'+id).val());
+	});
+	var value = parseFloat(netamt).toFixed(2);//Math.ceil(netamt);
+	$('#total_amount').val(($.isNumeric(value))? value:'0.00');
+	$('#paid_amount').val(($.isNumeric(value))? value:'0.00');
+	
+	var netdiscount = 0;
+	obj.find('tbody tr').each(function(){
+		var id = $(this).attr('id');
+		netdiscount += parseFloat($('#discount-'+id).val());
+	});
+	var netdis = parseFloat(netdiscount).toFixed(2);
+	$('#total_discount').val(($.isNumeric(netdis))? netdis:'0.00');
+}
+
+function sl_calculation(obj,id){
+	var rate = parseFloat($('#rate-'+id).val()).toFixed(2);
+	var quantity= parseFloat($('#quantity-'+id).val()).toFixed(2);
+	
+	var amt = (rate * quantity);
+	
+	$('#amount-'+id).val(parseFloat(amt).toFixed(2));
+	
+	var netamt = 0;
+	obj.find('tbody tr').each(function(){
+		var id = $(this).attr('id');
+		netamt += parseFloat($('#amount-'+id).val());
+	});
+	var value = parseFloat(netamt).toFixed(2); //Math.ceil(netamt);
+	$('#total_amount').val(($.isNumeric(value))? value:'0.00');
+	$('#paid_amount').val(($.isNumeric(value))? value:'0.00');
+
+	var netdiscount = 0;
+	obj.find('tbody tr').each(function(){
+		var id = $(this).attr('id');
+		netdiscount += parseFloat($('#discount-'+id).val());
+	});
+	var netdis = parseFloat(netdiscount).toFixed(2);
+	$('#total_discount').val(($.isNumeric(netdis))? netdis:'0.00');
+};
+
+function sl_amtcal(obj){
+	var netamt = 0;
+	obj.find('tbody tr').each(function(){
+		var id = $(this).attr('id');
+		netamt += parseFloat($('#amount-'+id).val());
+	});
+	var value = parseFloat(netamt).toFixed(2); //Math.ceil(netamt);
+	$('#total_amount').val(($.isNumeric(value))? value:'0.00');
+	$('#paid_amount').val(($.isNumeric(value))? value:'0.00');
+
+	var netdiscount = 0;
+	obj.find('tbody tr').each(function(){
+		var id = $(this).attr('id');
+		netdiscount += parseFloat($('#discount-'+id).val());
+	});
+	var netdis = parseFloat(netdiscount).toFixed(2);
+	$('#total_discount').val(($.isNumeric(netdis))? netdis:'0.00');
+}
+
+//Reset Button
+function sl_reset(obj){
+	var id = obj.attr('id');
+	$('#rate-'+id).val('0.00');
+	$('#stock_qty-'+id).val('0.00');
+	$('#quantity-'+id).val('0.00');
+	$('#discount-'+id).val('0.00');
+	$('#barcode-'+id).val('');
+	$('#amount-'+id).val('0.00');
+	$('#item-'+id).val('selectedIndex',0).trigger('chosen:updated');
+	$('#uom-'+id+' option').filter(function(){ return this.innerHTML !='';}).remove();
+	$('#uom-'+id).trigger('chosen:updated');
+	$('#batch-'+id+' option').filter(function(){ return this.innerHTML !='';}).remove();
+	$('#batch-'+id).trigger('chosen:updated');
+	obj.find(':input:hidden').each(function(){$(this).val('');});
+	obj.find(':input[data-fv-field]').each(function() {
+		$('form').formValidation('resetField',$(this));
+	});	
+	sl_amtcal(obj.parent().parent());
+	$('#free_itemtable tbody').find('tr#'+id).each(function(){ $(this).remove(); });
+};
+</script>

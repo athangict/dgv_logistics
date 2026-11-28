@@ -1,0 +1,102 @@
+<?php 
+/**
+ * View -- of Assessment/AssessmentController/addassessmentAction
+ */
+$this->headTitle($this->title);
+?>
+<form id="form" method="post" action="<?php echo $this->url('q', array('action' => 'addattendance')); ?>" enctype="multipart/form-data">                  
+    <div class="modal-header">
+        <h4 class="modal-title"><i class="icon ti ti-edit"></i> Status at the field</h4>
+    </div>
+    <div class="modal-body">
+        <input type="hidden" name="application_id" id="application_id" value="<?php echo $application_id;?>" /> 
+        <div class="row">
+            <div class="mb-3 col-lg-6">
+                <label class="form-label" for="attendance_employee">Assigned Employee</label>
+                <select id="attendance_employee" name="attendance_employee" class="form-control" data-placeholder="Select" required>
+                    <option value="" disabled selected>Select</option>
+                    <?php foreach ($employees as $attendance_employee): ?>
+                        <option value="<?php echo ($attendance_employee['id']); ?>">
+                            <?php echo ($attendance_employee['driver_name']); ?>
+                        </option>
+                    <?php endforeach; ?>
+                    <?php foreach ($bemployees as $attendance_employees): ?>
+                        <option value="<?php echo ($attendance_employees['id']); ?>">
+                            <?php echo ($attendance_employees['blasters']); ?>
+                        </option>
+                    <?php endforeach; ?>												
+                </select> 
+            </div>
+            
+            <div class="mb-3 col-lg-6">
+                <label class="form-label" for="attendance_status">Status</label>
+                <select id="attendance_status" name="attendance_status" class="form-control" data-placeholder="Select" required>
+                    <option value="" disabled selected>Select</option>
+                    <option value="present">Present</option>
+                    <option value="absent">Absent</option>
+                </select> 
+            </div>
+        
+            <div id="absent-details" style="display: none;">
+                <div class="mb-3 col-lg-6">
+                    <label class="form-label" for="remarks">Reason for Absence</label>
+                    <textarea id="remarks" name="remarks" class="form-control" rows="3" placeholder="Enter the reason for absence"></textarea>
+                </div>
+
+                <div class="mb-3 col-lg-6">
+                    <label class="form-label" for="replacement_employee">Replacement Employee</label>
+                    <select id="replacement_employee" name="replacement_employee" class="form-control" data-placeholder="Select">
+                        <option value="" disabled selected>Select Replacement</option>
+                        <?php foreach ($employeess as $attendance_employee): ?>
+                            <option value="<?php echo ($attendance_employee['id']); ?>">
+                                <?php echo ($attendance_employee['full_name']); ?>
+                            </option>
+                        <?php endforeach; ?>											
+                    </select> 
+                </div>
+            </div>
+            
+            <div class="mb-3 col-lg-6"> 
+                <div class="form-group">
+                    <label for="time" class="control-label">Work Start Time</label>
+                    <input type="time" class="form-control" name="time" id="time"  required> 
+                </div> 
+            </div>
+            <div class="mb-3 col-lg-6"> 
+                <div class="form-group">
+                    <label for="late" class="control-label">IF late</label>
+                    <input type="text" class="form-control" name="late" id="late"  placeholder= "Enter in min/hr"> 
+                </div> 
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-success"><i class="fa fa-check"></i> Save </button>
+        <button type="button" class="btn btn-warning" data-dismiss="modal" ><i class="fa fa-times"></i> Cancel </button> 
+    </div>
+</form>
+
+<script type="text/javascript">
+// if absent  this feilds are shown 
+$(document).ready(function() {
+
+    $('#attendance_status').on('change', function() {
+        var status = $(this).val();
+        
+   
+        if (status === 'absent') {
+            $('#absent-details').show();
+        } else {
+            $('#absent-details').hide();
+        }
+    });
+
+   
+    if ($('#attendance_status').val() === 'absent') {
+        $('#absent-details').show();
+    } else {
+        $('#absent-details').hide();
+    }
+});
+</script>

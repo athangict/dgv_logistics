@@ -1,0 +1,48 @@
+
+<?php
+/**
+ * View -- of Tour/MasteractionController/addactivityAction
+ */
+?>
+<form method="post" action="<?php echo $this->url('masters', array('action' => 'addmemoinfo')); ?>" enctype="multipart/form-data">
+	<div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+        <h4 class="modal-title"> <i class="fa fa-asterisk"></i>Add Memo Details </h4>
+    </div> <!-- /modal-header -->
+    <div class="modal-body">
+		<div class="panel panel-default">                       
+			<div class="panel-body">   
+				<div class="form-group">
+					<div  class="form-group">
+						<label for="contact" class="control-label"> Contact</label>
+						<input class="form-control" type="text" name="contact" id="contact"  placeholder="Enter Type"  required />
+					</div>
+					<div  class="form-group">
+						<label for="email" class="control-label"> Email</label>
+						<input class="form-control" type="text" name="email" id="email"  placeholder="Enter Type"  required />
+					</div>
+					<div class="form-group >  
+						<label class="control-label" for="location_type">Location Type</label>
+						<input class="form-control" type="text" name="location" id="location"  placeholder="Enter Type"  required />
+					</div>
+					<div class="form-group">
+						<label for="control-label" class="control-label">Account#</label>
+						<input class="form-control" type="text" name="account" id="account" placeholder="Enter Type"  />
+					</div> 
+				</div>
+			</div>
+		</div>
+    </div> <!-- /modal-body -->
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-success"><i class="fa fa-check"></i> Save </button>
+        <button type="button" class="btn btn-warning" data-dismiss="modal" ><i class="fa fa-times"></i> Cancel </button> 
+    </div>  
+</form>
+<script>
+	$('document').ready(function(){
+		$('form select').chosen();
+		$('form').formValidation({
+		
+		});
+	});
+</script>

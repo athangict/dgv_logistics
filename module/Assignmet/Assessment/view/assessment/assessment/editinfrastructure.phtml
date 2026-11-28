@@ -1,0 +1,121 @@
+<?php 
+/**
+ * View -- of Assessment/AssessmentController/editassessmentAction
+ */
+$this->headTitle($this->title);
+
+//echo'<pre>';print_r($infrastructuredetails);exit;
+?>
+<?php foreach($infrastructuredetails as $row):
+    endforeach;?>
+
+
+<form id="form" method="post" action="<?php echo $this->url('q', array('action' => 'editinfrastructure')); ?>" enctype="multipart/form-data">                  
+    <div class="modal-header">
+        <h4 class="modal-title"><i class="icon ti ti-edit"></i> Edit Assessment</h4>
+    </div>
+    
+    <div class="modal-body">
+    <input type="hidden" name="application_id" id="application_id" value="<?php echo $row['id'];?>">
+    <input type="hidden" id="infa_id" name="infa_id" value="<?php echo $row['id'];?>" />
+
+        <div class="row">
+        <div class="mb-3 col-lg-6">
+                <label class="form-label" for="driver_name">Driver</label>
+                <input class="form-control" type="text" name="driver_name" id="driver_name"  value="<?php echo $row['driver_name'];?>" />
+            </div>
+            <div class="mb-3 col-lg-6">
+            <label for="driver_name" class="control-label">Vehicle no</label>
+            <input type="text" class="form-control" name="vehicle_no" id="vehicle_no" value="<?php echo $row['vehicle_no']; ?>" required >
+            </div>
+         
+        </div>
+        <div class="row">
+            <div class="mb-3 col-lg-6">
+                <label class="form-label" for="start_meter">Start Meter</label>
+                <input class="form-control" type="number" name="start_meter" id="start_meter"value="<?php echo $row['start_meter'];?>" />
+            </div>
+              <div class="mb-3 col-lg-6">
+                <label class="form-label" for="hsd_issued">HSD Issued</label>
+                <input class="form-control" type="text" name="hsd_issued" id="hsd_issued" value="<?php echo $row['hsd_issued'];?>" />
+            </div>
+       </div>
+
+    </div>
+
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-success"><i class="fa fa-check"></i> Save </button>
+        <button type="button" class="btn btn-warning" data-dismiss="modal" ><i class="fa fa-times"></i> Cancel </button> 
+    </div>
+</form>
+
+<script type="text/javascript">
+$(function() {
+    const fv = FormValidation.formValidation(document.getElementById('form'), {
+        fields: {
+            vehicle_type: {
+                validators: {
+                    notEmpty: {
+                        message: 'Please select a vehicle type.'
+                    }
+                }
+            },v
+            operator: {
+                validators: {
+                    notEmpty: {
+                        message: 'Please enter the operator name.'
+                    }
+                }
+            },
+            start_meter: {
+                validators: {
+                    notEmpty: {
+                        message: 'Please enter the start meter.'
+                    },
+                    numeric: {
+                        message: 'Start meter must be a number.'
+                    }
+                }
+            },
+            end_meter: {
+                validators: {
+                    notEmpty: {
+                        message: 'Please enter the end meter.'
+                    },
+                    numeric: {
+                        message: 'End meter must be a number.'
+                    }
+                }
+            },
+            hsd_issued: {
+                validators: {
+                    notEmpty: {
+                        message: 'Please enter the HSD issued.'
+                    },
+                    numeric: {
+                        message: 'HSD issued must be a number.'
+                    }
+                }
+            },
+            overtime: {
+                validators: {
+                    notEmpty: {
+                        message: 'Please enter the overtime.'
+                    },
+                    numeric: {
+                        message: 'Overtime must be a number.'
+                    }
+                }
+            }
+        },
+        plugins: {
+            trigger: new FormValidation.plugins.Trigger(),
+            bootstrap5: new FormValidation.plugins.Bootstrap5({
+                rowSelector: '.mb-3',
+            }),
+            submitButton: new FormValidation.plugins.SubmitButton(),
+            defaultSubmit: new FormValidation.plugins.DefaultSubmit(),
+        },
+    });
+});
+</script>

@@ -1,0 +1,196 @@
+<?php
+/**
+ * 
+ * View -- of Sales/MasterpsController/serviceAction
+ * 
+ */
+
+$this->headTitle($this->title);
+
+?>
+<?php //echo $this->partial('sales/masterpos/partial.phtml', array('active' => 'servicetarriff'));
+?>
+<div class="card">
+    <div class="card-header">
+        <div class="row">
+            <div class="col-lg-12">
+                <form method="POST" action="<?php echo $this->url('export', ['action' => 'memoreport']); ?>"
+                    enctype="multipart/form-data">
+                    <div class="row">
+                        <div class="form-group col-lg-2">
+                            <label class="control-label" for="start_date">Start Date</label>
+                            <div class="date input-group" id="start_date" data-date="<?php echo $data['start_date']; ?>"
+                                data-date-format="yyyy-mm-dd">
+                                <input class="form-control span2" name="start_date" id="start_date" type="text"
+                                    placeholder="Start Date" value="<?php echo $data['start_date']; ?>" required>
+                                <span class="input-group-addon add-on"><i class="fa fa-calendar"></i></span>
+                            </div>
+                        </div>
+                        <div class="form-group col-lg-2">
+                            <label class="control-label" for="end_date">End Date</label>
+                            <div class="date input-group" id="end_date" data-date="<?php echo $data['end_date']; ?>"
+                                data-date-format="yyyy-mm-dd">
+                                <input class="form-control span2" name="end_date" id="end_date" type="text"
+                                    placeholder="End Date" value="<?php echo $data['end_date']; ?>" required>
+                                <span class="input-group-addon add-on"><i class="fa fa-calendar"></i></span>
+                            </div>
+                        </div>
+                        <!-- <div class="form-group col-lg-2">
+                            <label for="location" class="control-label">Location</label>
+                            <select class="form-control" id="location" name="location" data-placeholder="Select"
+                                required>
+                                <option value=""></option>
+                                <?php foreach ($locations as $loc): ?>
+                                <option value="<?php echo $loc['id']; ?>"><?php echo $loc['location']; ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div> -->
+                         <div class="form-group col-lg-3">
+                                <label for="location" class="control-label">Location<span style="color:red;">*</span></label>
+                                <select class="form-control" name="location" id="location" data-placeholder="Select"
+                                    required>
+                                    <option value=""></option>
+                                    <?php foreach($this->locationObj->get(array('id'=>$admin_location)) as $location):?>
+                                    <option value="<?php echo $location['id'];?>"
+                                        <?php echo ($source_locs == $location['id'])?'selected':'';?>>
+                                        <?php echo $location['location'];?>
+                                    </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+
+                         <div class="form-group col-lg-2">
+                            <label for="user" class="control-label">Party</label>
+                            <select class="form-control" id="name" name="name" data-placeholder="Select">
+                            <option value="-1" <?php echo ($data['name'] == '-1') ? 'selected' : ''; ?>>All</option>
+                                <?php foreach ($parties as $pr): ?>
+                                <option value="<?php echo $pr['id']; ?>">
+                                <?php echo (isset($data['name']) && $data['name'] == $pr['id']) ? 'selected' : ''; ?>
+                                    <?php echo $pr['name']; ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="form-group col-lg-1"><br>
+                            <button type="submit" class="btn btn-sm btn-success pull-right"><i class="fa fa-gear"></i>
+                                Generate </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+    <div class="space-12"></div>
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="widget-box transparent">
+                <div class="widget-header widget-header-smaller">
+                    <h4 class="widget-title blue bolder smaller"> Invoice </h4>
+                </div>
+                <div class="widget-toolbar hidden-xs">
+                    <div class="btn-list">
+                        <?php //if($edit_option){ echo $this->button(2,$row['id']); }?>
+                        <span data-bs-toggle='tooltip' data-bs-placement='top' title='PDF Print'>
+                            <a class='btn btn-danger btn-xs' id="print">
+                                <i class="ace-icon fa fa-file-pdf-o bigger-120"></i></a></span>
+                    </div>
+                </div>
+                <div class="widget-body" id="print-content">
+                    <div class="widget-main padding-12">
+                        <div id="report-print">
+                            <div class="row" id="convert-tb0">
+                                <div class="col-lg-12">
+                                    <br>
+                                    <h4>Invoice Date: <?php echo $data['start_date'].' to '.$data['end_date']?></h4>
+                                </div>
+                            </div>
+                             <!-- Display the table only if there is filtered data -->
+    <?php if (!empty($paginator) && isset($_POST['start_date']) && isset($_POST['end_date']) && isset($_POST['location']) && isset($_POST['name'])) : ?>
+                            <table class="table table-striped table-hover table-condensed table-bordered" style="width:100%;">
+    <thead>
+        <tr>
+            <th style="width: 30px; text-align: center;">#</th>
+            <th style="text-align: center;">Name</th>
+            <th style="text-align: center;">Location</th>
+            <th style="width: 150px; text-align: center;">Particular</th>
+            <th style="text-align: center;">Unit</th>
+            <th style="text-align: center;">Rate (Nu)</th>
+            <th style="text-align: center;">Total (Nu)</th>
+        </tr>
+    </thead>
+    <tbody>
+        <?php 
+        $i = 1;
+        $total_amount = 0;
+        $total_quantity = 0;
+        foreach ($paginator as $row): 
+        ?>
+        <tr>
+            <td style="width: 30px; text-align: center;"><?php echo $i++; ?></td>
+            <td style="text-align: center;"><?php echo $this->partiesObj->getColumn($row['bank'], 'name'); ?></td>
+            <td style="text-align: center;"><?php echo $this->locationObj->getColumn($row['memo_dtl'], 'location'); ?></td>
+            <td style="width: 150px; text-align: center;"><?php echo $this->subhObj->getColumn($row['subhead'], 'name'); ?></td>
+            <td style="text-align: center;"><?php echo $row['quantity']; ?></td>
+            <td style="text-align: center;"><?php echo $row['rate']; ?></td>
+            <td style="text-align: center; "><?php echo number_format($row['total'], 0, '.', ','); ?></td>
+        </tr>
+        <?php 
+        $total_amount += $row['total'];
+        $total_quantity += $row['quantity'];
+        endforeach; 
+        ?>
+
+        <?php
+        $f = new NumberFormatter("en", NumberFormatter::SPELLOUT); 
+        $amount_in_words = ucfirst($f->format($total_amount)) . ' only';
+        ?>
+        <tr>
+            <td colspan="4" style="text-align: center; font-size: 12px;font-style: italic;">
+                Amount in words: <?php echo $amount_in_words; ?>
+            </td>
+            <td style="text-align: center; font-weight: bold;"><?php echo $total_quantity; ?></td> <!-- Total Quantity -->
+            <td colspan="2" style="text-align: center; font-size: 12px;">
+                <b>Grand Total:&nbsp;&nbsp;<?php echo number_format($total_amount, 0, '.', ','); ?></b>
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+                            <br>
+
+                            <div>
+
+                                For Dheyma Global Logistics
+                                <br><br><br><br><br><br><br><br><br>
+                                Authorized Signature
+
+                                <br>
+                                <p><i>This is system generated invoice</i></p>
+
+                                <p>Printed on: <?php echo date('y-m-d');?></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <?php else: ?>
+        <!-- Show this message if there are no results after applying the filter -->
+        <div class="alert alert-warning">No data available. Please select correct Start Date, End Date, Location, and Party.</div>
+    <?php endif; ?>
+        </div>
+
+        <script type="text/javascript">
+        $(function() {
+            $('#start_date').datepicker();
+            $('#end_date').datepicker();
+
+
+            $('#print').gentcpdf({
+                content: '#print-content',
+                src: "<?php echo $this->url('print', array('action' => 'indexs'));?>",
+                orentation: "P",
+                size: 'A4',
+            });
+
+        });
+        </script>

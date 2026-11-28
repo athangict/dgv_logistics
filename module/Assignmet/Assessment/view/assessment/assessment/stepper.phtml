@@ -1,0 +1,70 @@
+<br/><?php
+/**
+ * Stepper -- 1,2,3,4 for Application Form
+ * chophel@athang.com
+ */
+	/*echo $this->step; echo '<br>';
+	echo $this->maxstep;echo '<br>';
+	echo $this->id;echo '<br>';
+	echo $this->active; */
+	switch($this->step){
+		case "1":
+			$step1 = ($this->step==$this->maxstep)?'selected':'wait selected';
+			$step2 = ($this->maxstep>=2)?'wait done':'disabled';
+			$step3 = ($this->maxstep>=3)?'wait done':'disabled';
+			$step4 = ($this->maxstep>=4)?'wait done':'disabled';
+		break;
+		case "2":
+			$step1 = 'done';
+			$step2 = ($this->step==$this->maxstep)?'selected':'wait selected';
+			$step3 = ($this->maxstep>=3)?'wait done':'disabled';
+			$step4 = ($this->maxstep>=4)?'wait done':'disabled';
+		break;
+		case "3":
+			$step1 = 'done';
+			$step2 = 'done';
+			$step3 = ($this->step==$this->maxstep)?'selected':'wait selected';
+			$step4 = ($this->maxstep>=4)?'wait done':'disabled';
+		break;
+		case "4":
+			$step1 = 'done';
+			$step2 = 'done';
+			$step3 = 'done';
+			$step4 = ($this->step==$this->maxstep)?'selected':'wait selected';
+		break;
+		default:
+			$step1 = 'done';
+			$step2 = 'done';
+			$step3 = 'done';
+			$step4 = 'done';
+		break;
+	}
+?>
+<!-- start: WIZARD SEPS -->
+<ul>
+	<li>
+		<a class="<?php echo $step1;?>" href="<?php echo ($step1=='disabled')?'#':$this->url('q',array('action' => 'step1','id'=>$this->id));?>">
+			<div class="stepNumber">1</div>                 
+			<span class="stepDesc"><small>Assignment</small></span>
+		</a>
+	</li>
+	<li>
+		<a class="<?php echo $step2;?>" href="<?php echo ($step2=='disabled')?'#':$this->url('q',array('action' => 'step2','id'=>$this->id));?>">
+			<div class="stepNumber">2</div>
+		
+			<span class="stepDesc"> <small>Attachments & Attendance</small></span>
+		</a>
+	</li>
+	<li>
+		<a class="<?php echo $step3;?>" href="<?php echo ($step3=='disabled')?'#':$this->url('q',array('action' => 'step3','id'=>$this->id));?>">
+			<div class="stepNumber">3</div>
+			<span class="stepDesc"> <small>Trips</small></span>
+		</a>
+	</li>
+	<li>
+		<a class="<?php echo $step4;?>" href="<?php echo ($step4=='disabled')?'#':$this->url('q',array('action' => 'step4','id'=>$this->id));?>">
+			<div class="stepNumber">4</div>
+			<span class="stepDesc"> <small>Overview</small></span>
+		</a>
+	</li>
+</ul>

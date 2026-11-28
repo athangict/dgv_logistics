@@ -1,0 +1,52 @@
+<?php
+/**
+ * 
+ * View -- of Tour/MasterController/addtransactionAction
+ * 
+ * 
+ */
+ foreach($memo as $memos):
+		extract($memos);
+	endforeach;
+?>
+
+<form method="post" action="<?php echo $this->url('masters', array('action' => 'editmemoinfo')); ?>" enctype="multipart/form-data">
+<input type="hidden" name="id"  value="<?php echo $memos['id'];?>">
+	<div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+        <h4 class="modal-title"> <i class="fa fa-asterisk"></i>Edit Memo Info</h4>
+    </div> <!-- /modal-header -->
+    <div class="modal-body">
+		<div class="panel panel-default">                       
+			<div class="panel-body">   
+				<div  class="form-group">
+					<label for="contact" class="control-label">Contact</label>
+					<input class="form-control" type="number" name="contact" id="contact"  value="<?php echo $memos['contact']; ?>"   required />
+				</div>
+				<div  class="form-group">
+					<label for="location" class="control-label">Location</label>
+					<input class="form-control" type="text" name="location" id="location"  value="<?php echo $memos['location']; ?>"   required />
+				</div>
+				<div  class="form-group">
+					<label for="email" class="control-label">Email</label>
+					<input class="form-control" type="email" name="email" id="email"  value="<?php echo $memos['email']; ?>"   required />
+				</div>
+				<div  class="form-group">
+					<label for="account" class="control-label">Account</label>
+					<input class="form-control" type="text" name="account" id="account"  value="<?php echo $memos['account']; ?>"   required />
+				</div>
+			</div>
+		</div>
+	</div>
+    </div> <!-- /modal-body -->
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-success"><i class="fa fa-check"></i> Save </button>
+        <button type="button" class="btn btn-warning" data-dismiss="modal" ><i class="fa fa-times"></i> Cancel </button> 
+    </div>  
+</form>
+<script>
+	$('document').ready(function(){
+		$('form select').chosen();
+		
+	});
+</script>

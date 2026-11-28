@@ -1,0 +1,182 @@
+<?php
+// Add bill details
+$this->headTitle($this->title);
+?>
+<div class="row">
+    <div class="col-lg-12">
+        <div class="widget widget-box">
+            <div class="widget-header">
+                <h5 class="widget-title lighter smaller">
+                    <i class="fa fa-asterisk"></i>&nbsp;Add Details&nbsp;&nbsp;
+                </h5>
+            </div>
+            <div class="widget-body">
+                <div class="widget-main">
+                    <form id="form" method="post" action="<?php echo $this->url('bill', array('action' => 'addbilldtls')); ?>" enctype="multipart/form-data">
+                        <input type="hidden" name="bill" id="bill" value="<?php echo $bill_id; ?>" />
+                        <table class="table table-striped table-condensed" id="opening_details" style="border-top:2px solid #ddd;">
+                            <thead>
+                                <tr>
+                                    <th>Particular<span style="color:red;">*</span></label></th>
+                                    <th>Description<span style="color:red;">*</span></label></th>
+									<th>UNIT<span style="color:red;">*</span></label></th>
+                                    <th>Rate<span style="color:red;">*</span></label></th>
+                                    <th>Total<span style="color:red;">*</span></label></th>
+                                    <th>Profit</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr id="1">
+                                    <td class="col-lg-3">
+                                    <div class="form-group">
+                                        <select id="subhead" name="subhead[]" class="form-control" data-placeholder="Select" required >
+                                            <option value=""></option>
+                                            <!-- subhead -->
+                                            <?php 
+                                            foreach ($sheads as $shead):
+                                            ?>
+                                                <option value="<?php echo $shead['id'];?>">
+                                                <?php echo $shead['name']; ?>
+                                                </option>
+                                            <?php 
+                                            endforeach;
+                                            ?>
+                                        </select>
+                                    </div>  
+                                    </td>
+                                     <td class="col-lg-3">
+                                        <div class="form-group">
+                                            <input type="text" name="description[]" class="form-control description">
+                                        </div>
+                                    </td>
+									<td class="col-lg-2">
+                                        <div class="form-group">
+                                            <input type="number" name="unit[]" class="form-control unit" oninput="calculateTotal(this)">
+                                        </div>
+                                    </td>
+                                     <td class="col-lg-2">
+                                        <div class="form-group">
+                                            <input type="number" name="cpu[]" class="form-control cpu" oninput="calculateTotal(this)">
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="form-group">
+                                        <input type="number" name="total[]" class="form-control total" readonly>
+                                        </div>
+                                    </td>
+									 <td>
+                                        <div class="form-group">
+                                        <input type="number" name="profit[]" class="form-control total" >
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <a class="btn btn-warning btn-xs delRow" style="margin-top:5px;">
+                                            <i class="fa fa-times"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fa fa-save"></i> &nbsp; Save Details
+                                </button>
+                                <a id="addRow" class="btn btn-success btn-xs pull-right">
+                                    <i class="fa fa-plus"></i> Add Row
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script type="text/javascript">
+$(function () {
+    let rowId = 1;
+
+    // Add new row
+    $("#addRow").click(function () {
+        rowId++;
+
+        // Create new row
+        const newRow = `
+            <tr id="${rowId}">
+                <td>
+                <div class="form-group">
+					<select id="subhead" name="subhead[]" class="form-control" data-placeholder="Select" required >
+						<option value=""></option>
+						<!-- subhead -->
+						<?php 
+						foreach ($sheads as $shead):
+						?>
+							<option value="<?php echo $shead['id'];?>">
+							<?php echo $shead['name']; ?>
+							</option>
+						<?php 
+						endforeach;
+						?>
+					</select>
+                </div>  
+                </td>
+                <td>
+                    <div class="form-group">
+                        <input type="text" 
+                               name="description[]" 
+                               class="form-control" 
+                               required>
+                    </div>
+                </td>
+				<td>
+                    <div class="form-group">
+                        <input type="text" name="unit[]" class="form-control unit" oninput="calculateTotal(this)">
+                    </div>
+                </td>
+                <td>
+                    <div class="form-group">
+                        <input type="text" name="cpu[]" class="form-control cpu" oninput="calculateTotal(this)">
+                    </div>
+                </td>
+                <td>
+                    <div class="form-group">
+                    <input type="text" name="total[]" class="form-control total" readonly>
+                    </div>
+                </td>
+				 <td>
+					<div class="form-group">
+					<input type="number" name="profit[]" class="form-control total" >
+					</div>
+				</td>
+               <td>
+					<a class="btn btn-warning btn-xs delRow" style="margin-top:5px;">
+						<i class="fa fa-times"></i>
+					</a>
+				</td>
+            </tr>
+        `;
+
+        $("#opening_details tbody").append(newRow);
+    });
+    
+        // Delete row
+        $(document).on("click", ".delRow", function () {
+            $(this).closest("tr").remove();
+        });
+    });
+    function calculateTotal(inputElement) {
+    const row = inputElement.closest('tr');
+    const unitInput = row.querySelector('.unit');
+    const cpuInput = row.querySelector('.cpu');
+    const totalInput = row.querySelector('.total');
+
+    const unit = parseFloat(unitInput.value) || 0; // Default to 0 if empty
+    const cpu = parseFloat(cpuInput.value) || 0; // Default to 0 if empty
+
+    const total = unit * cpu;
+    totalInput.value = total.toFixed(2); // Format to 2 decimal places
+}
+</script>

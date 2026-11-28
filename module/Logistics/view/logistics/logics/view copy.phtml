@@ -1,0 +1,297 @@
+<?php
+/**
+ * 
+ * View -- of Logic/LogicsController/view
+ * 
+ */
+$date = isset($date) ? $date : date("Y-m-d"); 
+
+?>
+<?php 
+
+function numberToWords($number) {
+    $f = new NumberFormatter("en", NumberFormatter::SPELLOUT);
+    return ucfirst($f->format($number)). " only";
+}
+
+
+	foreach ($customer_order as $dtls):
+		extract($dtls);
+		$cd_status = $status; 
+	    // $cus_id = $id; 
+	endforeach; 
+?>
+
+<style>
+.table-row {
+    margin-bottom: 25px;
+}
+
+.mytable tr th,
+.mytable tr td {
+    padding: 5px;
+    text-align: center;
+    /* Center-align content */
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 20px 0;
+}
+
+table th,
+table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+}
+
+table th {
+    background-color: #f2f2f2;
+    font-weight: bold;
+}
+
+.table-total-row {
+    border-top: 2px solid #ddd;
+    border-bottom: 2px solid #ddd;
+}
+
+.date-quotation-container {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.date-section {
+    text-align: left;
+}
+
+.quotation-section {
+    text-align: right;
+}
+
+@media print {
+    .date-quotation-container {
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+    }
+}
+</style>
+<div class="row">
+    <div class="col-lg-12">
+        <div class="widget widget-box">
+            <form method="post"
+                action="<?php echo $this->url('employee', array('action' => 'view', 'id' => $this->_id)); ?>">
+                <div class="widget-header">
+                    <h5 class="widget-title lighter smaller">
+                        # Quotation Details:<strong>&nbsp;&nbsp;<?php echo $quotation_no; ?></strong>&nbsp;
+                        <?php $this->status($status);?>
+                    </h5>
+                    <input type="hidden" name="cust" id="cust" value="<?php echo $cus_id;?>" />
+                    <div class="widget-toolbar hidden-xs">
+                        <div class="btn-list">
+                            <span data-bs-toggle='tooltip' data-bs-placement='top' title='PDF Print'>
+                                <a class='btn btn-danger btn-xs' id="print">
+                                    <i class="ace-icon fa fa-file-pdf-o bigger-120"></i></a></span>
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+            <div class="widget-body" id="print-content">
+                <div class="widget-main padding-24">
+                    <div id="report-print">
+                        <div class="row" id="convert-tb0">
+                            <div class="col-lg-16" id="convert-tb1">
+                                <div id="print-content">
+                                    <div id="report-print">
+                                        <div class="widget-main padding-12">
+                                            <table class="table" style="width: 500px; margin-left: text-align: left;">
+                                                <hr style="border: 1px solid black; width: 100%; margin: 10px 0;">
+
+                                                <div class="date-quotation-container">
+                                                    <div style="text-align: left;">
+                                                        <strong>Quotation No:</strong> <span class="red">
+														
+                                                            <?php echo "DGL/QT/".$this->locationObj->getColumn($location, 'prefix') . "/" . date("Y") . "/" . $quotation_no; ?>
+
+                                                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                                            <strong>Date:</strong> <span
+                                                                class="red"><?php echo date('d/m/Y', strtotime($date)); ?></span>
+                                                    </div><br>
+
+                                                    <table
+                                                        style="width: 100%; table-layout: fixed; border-collapse: collapse;">
+                                                        <td
+                                                            style=" vertical-align: top; text-align: left; padding: 15px;">
+                                                            <div style="margin-bottom: 20px; line-height: 0.5;">
+                                                                <strong>Customer Type:</strong> <span
+                                                                    class="red"><?php echo $this->coustypeObj->getColumn($dtls['customer_type'],'customer_type');?></span>
+                                                            </div>
+                                                            <div style="margin-bottom: 20px; line-height: 0.5;">
+                                                                <strong>Customer Name:</strong> <span
+                                                                    class="red"><?php echo $this->clientObj->getColumn($dtls['customer_detail'],'customer_name');?></span>
+                                                            </div>
+                                                            <div style="margin-bottom: 20px; line-height: 0.5;">
+                                                                <strong>Address:</strong> <span
+                                                                    class="red"><?php echo $this->clientObj->getColumn($dtls['customer_detail'],'address');?></span>
+                                                            </div>
+                                                            <div style="margin-bottom: 20px; line-height: 0.5;">
+                                                                <strong>Contact:</strong> <span
+                                                                    class="red"><?php echo $this->clientObj->getColumn($dtls['customer_detail'],'contact');?></span>
+                                                            </div>
+                                                        </td>
+                                                        <td style=" vertical-align: top; padding: 15px;">
+                                                            <div style="margin-bottom: 20px; line-height: 0.5;">
+                                                                <strong>Goods and Commodities:</strong> <span
+                                                                    class="red"><?php echo $load_type; ?></span>
+                                                            </div>
+                                                            <div style="margin-bottom: 20px; line-height: 0.5;">
+                                                                <strong>Consignment:</strong> <span
+                                                                    class="red"><?php echo $consignment_type; ?></span>
+                                                            </div>
+                                                            <div style="margin-bottom: 20px; line-height: 0.5;">
+                                                                <strong>Location:</strong> <span
+                                                                    class="red"><?php echo $this->dzokObj->getColumn($dtls['dzongkhag'],'district');?></span>
+                                                            </div>
+                                                            <div style="margin-bottom: 20px; line-height: 0.5;">
+                                                                <strong>Imported from(Country):</strong> <span
+                                                                    class="red"><?php echo $country_of_origin; ?></span>
+                                                            </div>
+                                                            <div style="margin-bottom: 20px; line-height: 0.5;">
+                                                                <strong>Entry/Exit Point:</strong> <span
+                                                                    class="red"><?php echo $port_of_entry; ?></span>
+                                                            </div>
+                                                            <br>
+                                                        </td>
+                                                    </table>
+
+
+
+                                            </table>
+                                        </div>
+                                    </div>
+
+
+
+                                    <div class="col-lg-12">
+                                        <div class="clearfix">
+                                            <div class="btn-group pull-right">
+                                                <?php if($status!=4){ echo $this->button(2,$id);}?>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <br>
+                                    <br>
+                                    <table class="table" style="width: 100%;">
+   					<div
+                                            style="margin-bottom: 30px; line-height: 0.5; text-align: center; font-weight: bold; font-size: 18px; margin-top: -10px;">
+                                            <span
+                                                class="red"><?php echo $this->detsObj->getColumn($dtls['natureoftransition'], 'natureoftransition'); ?></span>
+                                        </div>
+                                        <br>
+                                        <br>
+                                        <thead>
+                                            <tr>
+                                                <th
+                                                    style="font-weight: bold; width: 40px; text-align: center; padding-top: 10px;">
+                                                    SN</th>
+                                                <th style="width: 250px; text-align: center; font-weight: bold;">
+                                                    Particular</th>
+                                                <th style="width: 60px; text-align: center; font-weight: bold;">Unit
+                                                </th>
+                                                <th style="width: 70px; font-weight: bold;text-align: center;">Rate (Nu)</th>
+                                                <th style="width: 70px; font-weight: bold;text-align: center;">Total (Nu)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <?php 
+                                                $sl = 1; 
+                                                $totalRate = 0;
+                                                foreach ($this->charges as $rows):
+                                                    $totalRate += $rows['total'];
+                                            ?>
+                                            <tr>
+                                                <td style="width: 40px; text-align: center; padding-top: 20px;">
+                                                    <?php echo $sl++; ?></td>
+                                                <td style="width: 250px;"><?php echo $rows['particular']; ?></td>
+                                                <td style="width: 60px; text-align: center;">
+                                                    <?php echo $rows['quantity']; ?></td>
+                                                <td style="width: 70px;text-align: center;"><?php echo number_format($rows['rate']); ?>
+                                                </td>
+                                                <td style="width: 70px;text-align: center;">
+                                                    <?php echo number_format($rows['total'], 0, '.', ','); ?></td>
+                                            </tr>
+                                            <?php endforeach; ?>
+
+                                            <!-- Total Row -->
+                                            <tr class="table-total-row">
+                                                <th colspan="4" style="text-align: right; font-weight: bold;">GRAND TOTAL:</th>
+                                                <th style="text-align: left; font-weight: bold;">
+                                                    <?php echo ' ' . number_format($totalRate); ?></th>
+                                            </tr>
+                                            <tr class="table-total-row">
+                                                <th colspan="5" style="text-align: right; font-weight: bold; font-style: italic;">Amount in words:Ngultrum 
+                                                    <?php echo numberToWords($totalRate); ?></th>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                    <br>
+                                    <br>
+                                    <div class="note-row">
+                                        <div class="note-content">
+                                            <i class="ace-icon fa fa-caret-right blue icon-adjust"></i>Note:
+                                            <b class="red"><?php echo $note; ?></b>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        For Dheyma Global Logistics
+                                        <br><br><br><br><br><br>
+                                        Authorized Signature
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-lg-7">
+                                        </div>
+                                        <div class="col-lg-5" style="text-align: right">
+                                            <?php if ($status != 4): ?>
+                                            <!-- Only show these buttons if the status is not 4 (not committed) -->
+                                            <a href="<?php echo $this->url('logic', array('action'=>'commit', 'id'=>$id));?>"
+                                                class="btn btn-danger">
+                                                <i class="fa fa-thumbs-o-up"></i> Commit
+                                            </a>
+                                             <a href="<?php echo $this->url('logic', array('action'=>'editcdtl', 'id'=>$id));?>"
+                                                class="btn btn-info">
+                                                <i class="fa fa-pencil-square-o"></i> Edit
+                                            </a>
+                                            <?php endif; ?>
+                                        </div>
+
+                                    </div>
+
+
+
+
+
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+$(document).ready(function() {
+    $('#print').gentcpdf({
+        content: '#print-content',
+        src: "<?php echo $this->url('print', array('action' => 'indexqt'));?>",
+        orentation: "P",
+        size: 'A4',
+    });
+});
+</script>

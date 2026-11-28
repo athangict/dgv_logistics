@@ -1,0 +1,143 @@
+<?php
+$this->headTitle($this->title);
+echo $this->tabs_helper([3233, 3237, 3246]);
+?>
+<div class="card">
+  <div class="card-header">
+    <form method="POST" action="<?= $this->url('lreport', ['action' => 'overallreport']); ?>">
+      <div class="row">
+        <!-- Form fields -->
+        <div class="form-group col-lg-2">
+          <label for="start_date">Start Date</label>
+          <div class="date input-group" id="start_date" data-date="<?= $data['start_date']; ?>" data-date-format="yyyy-mm-dd">
+            <input class="form-control" name="start_date" type="text" value="<?= $data['start_date']; ?>" required readonly>
+            <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
+          </div>
+        </div>
+        <div class="form-group col-lg-2">
+          <label for="end_date">End Date</label>
+          <div class="date input-group" id="end_date" data-date="<?= $data['end_date']; ?>" data-date-format="yyyy-mm-dd">
+            <input class="form-control" name="end_date" type="text" value="<?= $data['end_date']; ?>" required readonly>
+            <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
+          </div>
+        </div>
+        <div class="form-group col-lg-2">
+          <label>&nbsp;</label>
+          <button type="submit" class="btn btn-success btn-block"><i class="fa fa-gear"></i> Generate</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="space-12"></div>
+
+  <div class="widget-box transparent">
+    <div class="widget-header widget-header-smaller">
+      <h4 class="widget-title blue bolder smaller">Overall Report</h4>
+      <div class="widget-toolbar">
+        <a id="print" class="btn btn-danger btn-xs" title="PDF Print">
+          <i class="ace-icon fa fa-file-pdf-o bigger-120"></i>
+        </a>
+      </div>
+    </div>
+
+    <div class="widget-body" id="print-content">
+      <div class="widget-main padding-12">
+        <div class="row">
+          <div class="col-lg-12">
+            <h4>Report Date: <?= $data['start_date']; ?> to <?= $data['end_date']; ?></h4>
+          </div>
+        </div>
+
+        <!-- Combined Report Table -->
+        <?php if (!empty($paginator) || !empty($bill)): ?>
+        <table class="table table-striped table-condensed table-bordered" style="width:100%; font-size: 12px;">
+          <thead>
+            <tr>
+              <th style="width: 5%; font-size: 15px;">#</th> <!-- Smaller width for # column -->
+              <th style="width: 20%; font-size: 15px;">Type</th> <!-- Smaller width for Type column -->
+              <th style="width: 40%; font-size: 15px;">Location / Client</th> <!-- Adjusting location/client column width -->
+              <th style="width: 20%; font-size: 15px; text-align: right;">Revenue</th> <!-- Adjusting total column width -->
+              <th style="width: 20%; font-size: 15px; text-align: right;">Profit</th> <!-- Adjusting total column width -->
+            </tr>
+          </thead>
+          <tbody>
+            <?php
+            $i = 1;
+            $cash_total = 0;
+            $bill_total = 0;
+             $bill_totals = 0;
+            // Display Cash Memo Data
+            foreach ($paginator as $row):
+              $cash_total += $row['total'];
+            ?>
+            <tr>
+              <td style="width: 5%;"><?= $i++; ?></td>
+              <td style="width: 20%;">Cash Memo</td>
+              <td style="width: 40%;"><?= $this->locObj->getColumn($row['memo_dtl'], 'location'); ?></td>
+              <td style="width: 20%; text-align: right;"><?= number_format($row['total'], 0, '.', ','); ?></td>
+               <td style="width: 20%; text-align: right;"><?= number_format($row['total'], 0, '.', ','); ?></td>
+            </tr>
+            <?php endforeach; ?>
+
+            <?php
+            // Display Bill Data
+            foreach ($bill as $r):
+              $bill_total += $r['total'];
+               $bill_totals += $r['profit'];
+            ?>
+            <tr>
+              <td style="width: 5%;"><?= $i++; ?></td>
+              <td style="width: 20%;">Bill</td>
+              <td style="width: 40%;"><?= $this->partyObj->getColumn($r['client'], 'name'); ?></td>
+              <td style="width: 20%; text-align: right;"><?= number_format($r['total'], 0, '.', ','); ?></td>
+              <td style="width: 20%; text-align: right;"><?= number_format($r['profit'], 0, '.', ','); ?></td>
+            </tr>
+            <?php endforeach; ?>
+
+            <!-- Grand Total (with word format) -->
+            <?php
+            $combined = ($cash_total ?? 0) + ($bill_total ?? 0);
+                $combineds = ($cash_total ?? 0) + ($bill_totals ?? 0);
+            $f = new NumberFormatter("en", NumberFormatter::SPELLOUT);
+            $words = ucfirst($f->format($combined)) . ' only';
+            ?>
+            <tr>
+              <td colspan="3" style="text-align: right; width: 60%;"><b>Combined Grand Total</b></td>
+              <td style="text-align: right; width: 20%;"><b>Nu <?= number_format($combined, 0, '.', ','); ?></b></td>
+               <td style="text-align: right; width: 20%;"><b>Nu <?= number_format($combineds, 0, '.', ','); ?></b></td>
+            </tr>
+            <!-- <tr>
+              <td colspan="4" style="text-align: center;">
+                <i><?= $words; ?></i>
+              </td>
+            </tr> -->
+
+          </tbody>
+        </table>
+        <?php else: ?>
+        <div class="alert alert-warning">No data available for selected filters.</div>
+        <?php endif; ?>
+
+        <div style="margin-top: 40px;">
+          <p>For Dheyma Global Logistics</p><br><br><br>
+          <p>Authorized Signature</p>
+          <br><p><i>This is system generated report</i></p>
+          <p>Printed on: <?= date('Y-m-d'); ?></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+$(function(){
+  $('#start_date, #end_date').datepicker({ format: 'yyyy-mm-dd', autoclose: true });
+  $('#print').gentcpdf({
+    content: '#print-content',
+    src: "<?= $this->url('print', ['action' => 'indexs']); ?>",
+    orientation: "P",
+    size: 'A4',
+  });
+});
+</script>

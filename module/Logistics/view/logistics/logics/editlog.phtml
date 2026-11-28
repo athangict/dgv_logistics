@@ -1,0 +1,294 @@
+
+<?php
+/**
+ * 
+ * View -- of Hr/EmployeeController/addlogicAction
+ * 
+ */
+    $this->headTitle($this->title);
+    foreach($ldtl as $ldtls):
+		extract($ldtls);
+	endforeach;
+?>
+
+
+<div class="space-12"></div>
+<form id="form" method="post" action="<?php echo $this->url('logic', array('action' => 'editlog')); ?>"enctype="multipart/form-data">
+<input type="hidden" name="id"  value="<?php echo $ldtls['id'];?>">
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="widget-box transparent">
+                <div class="widget-header widget-header-smaller">
+                    <h4 class="widget-title blue bolder smaller"> General </h4>
+                </div>
+                <div class="widget-body">
+                    <div class="widget-main padding-24">
+                        <div class="row">
+                            <div class="form-group col-lg-4">
+                                <label for="customer_type" class="control-label">Customer Type</label>
+                                <select class="form-control" id="customer_type" name="customer_type"
+                                    data-placeholder="Select" required>
+                                    <option value=""></option>
+                                    <?php 
+									foreach ($customer as $customers):
+									?>
+                                   <option value="<?php echo $customers['id'];?>"<?php echo ($customers['id']==$ldtls['customer_type'])?'selected':'';?>> 
+                                    <?php echo $customers['customer_type'];?>
+                                </option>
+                                    <?php 
+									endforeach;
+									?>
+                                </select>
+                            </div>
+                           
+                            <div class="form-group col-lg-4">
+                                <label for="customer_detail" class="control-label">Customer Name</label>
+                                <select class="form-control" id="customer_detail" name="customer_detail" data-placeholder="Select" required>
+                                    <option value=""></option>
+                                    <?php foreach ($client as $cs): ?>
+                                    <option value="<?php echo $cs['id'];?>"<?php echo ($cs['id']==$ldtls['customer_detail'])?'selected':'';?>> 
+                                        <?php echo $cs['customer_name'];?>
+                                    </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="form-group col-lg-4">
+                                <label class="control-label" for="note">Location</label>
+                                    <select class="form-control chosen-widget" id="location" name="location" data-placeholder="Select" required >
+                                    <option value=""></option>
+                                    <?php 
+                                        foreach ($regions as $region):
+                                    ?>
+                                        <optgroup label="<?php echo $region['region'];?>">
+                                                <?php  
+                                                        // retrive locations under the above region ID
+                                                        $locations = $locationObj->get(array('region'=>$region['id']));
+                                                        foreach($userlocation as $user_loc);
+                                                        foreach ($locations as $location):
+                                                        $selected_act =($location['id']==$user_loc['admin_location'])?'selected':'';
+                                                    ?>
+                                                    <option value="<?php echo $location['id']; ?>"<?php echo ($location['id']==$ldtls['location'])?'selected':'';?>> 
+                                                    <?php echo $location['location']; ?>
+                                                    </option>
+                                                    <?php 
+                                                        endforeach;
+                                                    ?>
+                                            </optgroup>
+                                    <?php 
+                                        endforeach;
+                                    ?>
+                                </select>
+                            </div>
+                        </div>
+                        
+                     <div class="row">
+                        <div class="form-group col-lg-4">
+                            <label for="country_of_origin" class="control-label">Country of Origin</label>
+                            <select class="form-control" id="country_of_origin" name="country_of_origin" data-placeholder="Select" required>
+                                <option value=""></option>
+                                <?php 
+									foreach ($countryo as $countrys):
+									?>
+                                <option value="<?php echo $countrys['id'];?>"<?php echo ($countrys['id']==$ldtls['country_of_origin'])?'selected':'';?>> 
+                                    <?php echo $countrys['country'];?>
+                                </option>
+                                <?php
+									endforeach;
+									?>
+                            </select>
+                        </div>
+
+                        <div class="form-group col-lg-4">
+                            <label for="consignment_type" class="control-label">Consignment Type</label>
+                            <select multiple="multiple" class="form-control" id="consignment_type" name="consignment_type[]" data-placeholder="Select"
+                                required>
+                                <option value=""></option>
+								 <?php $cons_array = explode(',',$ldtls['consignment_type']);
+										foreach($consignment as $consignments):?>
+										<option value="<?php echo $consignments['id'];?>" <?php echo (in_array($consignments['id'],$cons_array))?'selected':'';?>>
+											<?php echo $consignments['consignment'];?>
+										</option>
+									<?php endforeach;?>
+                                </select>
+                              
+                            </select>
+                        </div>
+						
+                        <div class="form-group col-lg-4">
+                            <label for="load_type" class="control-label">Load Type</label>
+                            <select class="form-control" id="load_type" name="load_type" data-placeholder="Select" required>
+                                <option value=""></option>
+                                <?php 
+                                        foreach ($load as $loads):
+                                        ?>
+                                <option value="<?php echo $loads['id'];?>"<?php echo ($loads['id']==$ldtls['load_type'])?'selected':'';?>> 
+                                    <?php echo $loads['load_type'];?>
+                                </option>
+                                <?php
+                                        endforeach;
+                                        ?>
+                            </select>
+                        </div>
+                    </div>
+                <div class="row">
+                    <div class="form-group col-lg-4">
+                    <label for="dzongkhag" class="control-label">Dzonkhag</label>
+								<select class="form-control" id="dzongkhag" name="dzongkhag" data-placeholder="Select" required >
+									<option value=""></option>
+									<?php 
+									foreach ($dzongkhags as $dzongkhag):
+									?>
+										<option value="<?php echo $dzongkhag['id'];?>"<?php echo ($dzongkhag['id']==$ldtls['dzongkhag'])?'selected':'';?>> 
+											<?php echo $dzongkhag['district'];?>
+										</option>
+									<?php
+									endforeach;
+									?>
+								</select>
+                    </div>
+                    <!-- <div class="form-group col-lg-4">
+                        <label for="gewog" class="control-label">Gewog</label>
+                        <select class="form-control chosen-widget" id="gewog" name="gewog" data-placeholder="Select" required >
+                            <option value=""></option>
+                        </select>
+                    </div> -->
+                    <div class="form-group col-lg-4">
+                            <label for="service_charge" class="control-label">Services</label>
+                            <select multiple="multiple" class="form-control" id="service_charge" name="service_charge[]" data-placeholder="Select" >
+                                <option value=""></option>
+                                <?php $services_array = explode(',',$ldtls['service_charge']);
+										foreach($sc as $scs):?>
+										<option value="<?php echo $scs['id'];?>" <?php echo (in_array($scs['id'],$services_array))?'selected':'';?>>
+											<?php echo $scs['service_charge'];?>
+										</option>
+									<?php endforeach;?>
+                            </select>
+                    </div>
+                        <div class="form-group col-lg-4">
+                        <label for="date" class="control-label">Select Date</label>
+                        <input type="date" class="form-control" name="date" id="date" value="<?php echo $ldtls['date']; ?>">
+                    </div>
+                    </div>
+                    <div class="row">
+                    <div class="form-group col-lg-4">
+                            <label for="port_of_entry" class="control-label">Port of entry</label>
+                            <select class="form-control" id="port_of_entry" name="port_of_entry" data-placeholder="Select" required>
+                                <option value=""></option>
+                                <?php 
+                                        foreach ($port as $ports):
+                                        ?>
+                                <option value="<?php echo $ports['id'];?>"<?php echo ($ports['id']==$ldtls['port_of_entry'])?'selected':'';?>> 
+                                    <?php echo $ports['port_of_entry'];?>
+                                </option>
+                                <?php
+                                        endforeach;
+                                        ?>
+                            </select>
+                        </div>
+                        <div class="form-group col-lg-4">
+                            <label for="transportation_type" class="control-label">Transportation type</label>
+                                <select multiple="multiple" class="form-control" name="transportation_type[]" id="transportation_type" data-placeholder="Select" required>
+                                    <option value=""></option>
+                                    <?php $trans_array = explode(',',$ldtls['transportation_type']);
+										foreach($transpo as $transpos):?>
+										<option value="<?php echo $transpos['id'];?>" <?php echo (in_array($transpos['id'],$trans_array))?'selected':'';?>>
+											<?php echo $transpos['transportation_type'];?>
+										</option>
+									<?php endforeach;?>
+                                </select>
+                        </div>  
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <label class="control-label" for="note">Note: </label>
+                        <textarea class="form-control" name="note" id="note"><?php echo htmlspecialchars($ldtls['note']); ?></textarea>
+                    </div>
+                </div>
+            </div>
+    </div>
+    </div>
+    </div>
+     </div>
+            <div class="form-group col-lg-4">
+                <button type="submit" class="btn btn-success"><i class="fa fa-check"></i> Save </button>
+                <button type="button" class="btn btn-warning" onclick="javascript:history.back();"><i
+                        class="fa fa-times"></i> Cancel </button>
+            </div>
+
+
+</form>
+<script>
+
+        $(document).ready(function(){
+	$('select#old_customer_details').on('change',function(){
+				$.post(
+					"<?php echo $this->url('employee', array('action' => 'gettpn')); ?>",
+					{
+						nameId: $(this).val(),
+					},
+					function(data){
+						$('select#tpn').html(data.tpn);
+						$('select#tpn').trigger('chosen:updated');
+					},
+					'json'
+				);
+					
+			});
+		}); 
+        $('select#dzongkhag').on('change',function(){
+			$.post(
+				"<?php echo $this->url('employee', array('action' => 'getgewog'));?>",
+				{
+					dzoId: $(this).val(),
+				},
+				function(data){
+					$('select#gewog').html(data.gewog);
+					$('select#gewog').trigger('chosen:updated');
+				},
+				'json'
+			);
+		});
+
+        function toggleCustomerDetails(isOldCustomer) {
+    // Hide both customer details sections initially
+    document.getElementById('old_customer_details').style.display = 'none';
+    document.getElementById('customer_detail_details').style.display = 'none';
+
+    // Show the relevant section based on the selected radio button
+    if (isOldCustomer) {
+        document.getElementById('old_customer_details').style.display = 'block'; // Show dropdown for old customers
+        document.getElementById('customer_detail_details').style.display = 'none'; // Hide input for new customers
+    } else {
+        document.getElementById('old_customer_details').style.display = 'none'; // Hide dropdown for old customers
+        document.getElementById('customer_detail_details').style.display = 'block'; // Show input for new customers
+    }
+}
+
+// Trigger toggle function on page load to default show New Customer details
+window.onload = function() {
+    toggleCustomerDetails(false); // Default to New Customer
+};
+$(function(){
+
+    const fv = FormValidation.formValidation(document.getElementById('form'), {
+       
+        plugins: {
+            trigger: new FormValidation.plugins.Trigger(),
+            bootstrap3: new FormValidation.plugins.Bootstrap3(),
+            submitButton: new FormValidation.plugins.SubmitButton(),
+            defaultSubmit: new FormValidation.plugins.DefaultSubmit(),
+        },
+    }).on('core.element.validated', function(e) {
+        if (e.valid) {
+            $('div#' + e.field.replace('[]', '') + '_chosen').removeClass('is-invalid');
+            $('div#' + e.field.replace('[]', '') + '_chosen').addClass('is-valid');
+        } else {
+            $('div#' + e.field.replace('[]', '') + '_chosen').removeClass('is-valid');
+            $('div#' + e.field.replace('[]', '') + '_chosen').addClass('is-invalid');
+        }
+    });
+    $('#dob').on('changeDate', function() {
+        $('form').formValidation('revalidateField', 'dob');
+    });
+});
+</script>

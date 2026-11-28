@@ -1,0 +1,293 @@
+<?php
+$accn = isset($accn) ? $accn : "Unknown Account"; 
+$client = isset($client) ? $client : "No Client"; 
+$date = isset($date) ? $date : date("Y-m-d"); 
+$bill_no = isset($bill_no) ? $bill_no : "0000"; 
+$size = isset($size) ? $size : 4;
+
+// Initialize grand total and amount in words
+$grandTotal = 0;
+$amountinWords = "no amount available"; 
+
+function convertToWords($number) {
+    $formatter = new NumberFormatter("en", NumberFormatter::SPELLOUT);
+    return $formatter->format($number) . " only";
+}
+
+if (!empty($this->bill_order)) {
+    foreach ($this->bill_order as $bdtls):
+       
+        extract($bdtls);
+       // echo '<pre>' ;print_r($id);
+        $cd_status = $status;
+    endforeach;//exit;
+}
+?>
+<style>
+	.mytable tr th,
+.mytable tr td {
+    padding: 5px; 
+    text-align: center;
+    /* Center-align content */
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 20px 0;
+}
+
+table th,
+table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+}
+
+table th {
+    background-color: #f2f2f2;
+    font-weight: bold;
+}
+
+.table-total-row {
+    border-top: 2px solid #ddd;
+    border-bottom: 2px solid #ddd;
+}
+
+.date-quotation-container {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.date-section {
+    text-align: left;
+}
+
+.quotation-section {
+    text-align: right;
+}
+
+</style>
+<div class="row">
+	<div class="col-lg-12">
+		<div class="widget widget-box">
+			<form method="post" action="<?php echo $this->url('bill', array('action' => 'viewbill','id' => $this->_id)); ?>" >
+				<div class="widget-header">
+					<input type="hidden" name="bill" id="bill" value="<?php echo $bill_id;?>" />
+					<div class="widget-toolbar hidden-xs">
+						<div class="btn-list">
+                            <?php //if($edit_option){ echo $this->button(2,$row['id']); }?>
+                            <span data-bs-toggle='tooltip' data-bs-placement='top' title='PDF Print'>
+                                <a class='btn btn-danger btn-xs' id="print">
+                                <i class="ace-icon fa fa-file-pdf-o bigger-120"></i></a></span>
+                        </div>
+			        </div>
+				</div>
+			</form>
+            <br>
+			<div class="widget-body" id="print-content">
+				<div class="widget-main padding-12">
+					<div id="report-print">
+                    <div class="row" id="convert-tb0">
+                            <div class="col-lg-16" id="convert-tb1">
+                                <div id="print-content">
+                                    <!-- print -->
+                                    <div id="report-print">
+                                        <div class="widget-main padding-12">
+                                            <table class="table">
+                                                <hr style="border: 1px solid black; margin: 10px 0;">    
+                                                <div class="date-quotation-container" style="margin-left: 11px;">
+                                                    <div style="text-align: left;">
+                                                        <strong>Bill No:</strong> 
+                                                        <span class="red">
+                                                             <?php echo "DGL/INV/".$this->locationObj->getColumn($location, 'prefix') . "/" . date("Y") . "/" . $bill_no; ?>
+                                                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                                        &nbsp;&nbsp;&nbsp;  &nbsp;&nbsp;&nbsp;  &nbsp;&nbsp;&nbsp;  &nbsp;&nbsp;&nbsp;  &nbsp;&nbsp;&nbsp;  &nbsp;&nbsp;&nbsp;  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                                        <strong>Date:</strong> 
+                                                        <span class="red">
+                                                            <?php echo date('d/m/Y', strtotime($date)); ?></span>
+                                                        <br>
+                                                        <strong>Ref No:</strong> 
+                                                        <span class="red">
+                                                            <!-- <?php// echo "DGL/INV/" . date("Y") . "/" . $this->quotationObj->getColumn($quotation_no);  ?> -->
+                                                            <?php echo "DGL/QT/" . date("Y") . "/" . $quotation_no?>
+                                                        </span> 
+                                                            <br>
+                                                            <strong>BL No:</strong> 
+                                                            <?php echo $bl; ?>
+															<br>
+                                                            <strong>Number of Containers:</strong> 
+                                                            <?php echo $noc; ?>
+															<br>
+															<strong>Containers:</strong> 
+                                                            <?php 
+                                                                $cons_array = explode(',', $bdtls['consignment_type']); 
+                                                                for ($i = 0; $i < sizeof($cons_array); $i++): ?>
+                                                                    <?php echo ($cons_array[$i] != 0) 
+                                                                        ? $this->consObj->getColumn($cons_array[$i], 'consignment') 
+                                                                        : '-'; 
+                                                                    ?>
+                                                                    <?php if ($i < sizeof($cons_array) - 1) echo ', '; ?>
+                                                                <?php endfor; ?>      
+                                                    </div><br><br>
+                                                </div>
+                                            </table>
+                                        </div>
+                                    </div> 
+                                    <!-- 2 -->
+						<div class="col-lg-12">
+							<div class="clearfix">
+                                <div class="btn-group pull-right">
+                                        <!-- <?php// echo $this->button(2,$id);?> -->
+                                        <?php if($status!=4):?>	
+							<a class="btn btn-primary"  href="<?php echo $this->url('bill', array('action'=>'addbilldtls', 'id'=>$id));?>"><i class="fa fa-plus"></i> Add </a>
+							<?php endif;?>
+                                </div>
+							</div>
+						</div>
+                        
+                   <div class="space-6"></div>
+                        <div class="row">
+                        <div class="col-lg-12" style="padding: 50px; margin: 0 auto; max-width: 100%; font-size: 12px;">
+                                <table>
+                                    <thead>     
+                                    <tr class="table-total-row">   
+                                        <td colspan="6"  style="width: 529px"><b>To <br> <?php echo $this->partyObj->getColumn($client,'name'); ?></b></td>  
+                                    </tr>
+                                        <tr>
+                                            <th style="font-weight: bold; width: 30px; text-align: center;">SN</th>
+                                            <th  style="width: 162px; text-align: center;font-weight: bold; font-family: 'Yeseva One';">Particular</th>
+                                            <th  style="width: 182px; text-align: center;font-weight: bold; font-family: 'Yeseva One';">Description</th>
+                                            <th style="width: 30px;text-align: center;font-weight: bold; font-family: 'Yeseva One'">Qty</th>
+                                            <th style="width: 55px;font-weight: bold; font-family: 'Yeseva One'">Rate(NU)</th>
+                                            <th style="width: 70px;font-weight: bold; font-family: 'Yeseva One'">Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    <?php $sl = 1; 
+                                
+                                    if (!empty($this->billdtl)) {
+                                        foreach ($this->billdtl as $rows):
+                                            $grandTotal += $rows['total']; // Accumulate grand total
+                                           
+                                    ?>
+                                        <tr class="table-total-row ">
+                                            <td style="width: 30px; text-align: center;">
+                                                <?php echo $sl++; ?>
+                                            </td>
+                                                <td style="width: 162px; height:30px;font-family: 'tw-cent mt'">
+                                                <?php echo $this->subhObj->getColumn($rows['subhead'],'name'); ?></td>
+                                                <td style="width: 182px;font-family:'tw-cent mt'">
+                                                <?php echo $rows['description']; ?></td>
+							
+                                                <td style="width: 30px; text-align: center;font-family:'tw-cent mt'">
+                                                <?php echo $rows['qty']; ?></td>
+                                                <td style="width: 55px;font-family: 'tw-cent mt'">
+                                                <?php echo number_format($rows['rate'], 0, '.', ','); ?></td>     
+                                          
+											<td style="width: 70px; font-family:'tw-cent mt'">
+                                                    <?php echo number_format($rows['total'], 0, '.', ','); ?>
+                                                </td>                                       
+										</tr>
+                                        <?php
+                                            endforeach;
+
+                                            // Convert grand total to words
+                                            $amountinWords = convertToWords($grandTotal);
+                                        } else {   
+                                            echo "<tr><td colspan='4'>No data available</td></tr>";
+                                        }
+                                        ?>
+                                        <!-- Total Row -->
+                                        <tr class="table-total-row">
+                                           <b> <th colspan="5" style="text-align: right;font-weight: bold;font-family: 'Yeseva One'; height: 20px;"> Grand Total:</th></b>
+                                            <th colspan="1" style="text-align: left;font-family: 'Yeseva One'">
+                                                <?php echo number_format($grandTotal,); ?></th>
+                                        </tr>
+
+                                        <tr class="table-total-row">
+                                            <th colspan="6" style="text-align: right;font-style: italic; 'tw-cent'; height: 20px;">
+                                                <?php 
+													echo 'Amount in words: Ngultrum ' . "\n" . $amountinWords;
+
+													?>
+
+                                            </th>
+                                        </tr>
+
+                                        <tr class="table-total-row">
+                                            <th colspan="6" style="text-align:left; ">
+                                            <!-- <?php
+                                                // $acchn_array = explode(',', $acchn); 
+                                                // for ($i = 0; $i < sizeof($acchn_array); $i++): ?>
+                                                //     <?php// echo ($acchn_array[$i] != 0) 
+                                                //         ? $this->accObj->getColumn($acchn_array[$i], 'account') 
+                                                //         : '-'; 
+                                                //     ?>
+                                                    <?php //if ($i < sizeof($acchn_array) - 1) echo '<br>'; ?> 
+                                                <?php //endfor; ?> -->
+                                              
+                                                <?php 
+                                            echo "
+											
+											<strong>Account Name:</strong>Dheyma Global Logistics<br>
+                                               <strong>Account Number(s):</strong><br>
+                                              &nbsp;&nbsp;&nbsp;&nbsp;T-Bank: 730196000<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;BOB: 217942606<br>  
+											  <strong>TPN#:</strong> DAC01275
+                                            </span>";
+                                            ?>
+
+                                            </th>
+                                            
+                                        </tr>
+                                    </tbody>
+                                </table>
+								<br>
+							<div><br>
+								For Dheyma Global Logistics
+								<br><br><br><br><br><br>
+								<br>
+								Authorized Signature
+							</div>
+							<div style="text-align: center;">
+								<strong>Contact Number:</strong> 77697769<br>
+								<strong> Email ID:</strong> akash@dheyma.com<br>
+								<strong> Website:</strong> www.dheyma.com
+                            </div>
+								 <div class="col-lg-6">
+                               </div>
+                            <div class="col-lg-5" style="text-align: right">
+                                 <?php if ($status != 4): ?>
+                                    <!-- Only show these buttons if the status is not 4 (not committed) -->
+                                    <a href="<?php echo $this->url('bill', array('action'=>'commit', 'id'=>$id));?>" 
+									   class="btn btn-danger" 
+									   onclick="return confirm('Are you sure you want to commit?\nYou cannot edit/change after committing');">
+										<i class="fa fa-thumbs-o-up"></i> Commit 
+									</a>
+                                   <a href="<?php echo $this->url('bill', array('action'=>'editbilldtl', 'id'=>$id));?>" class="btn btn-info"> 
+                                        <i class="fa fa-pencil-square-o"></i> Edit 
+                                    </a>
+                                <?php endif; ?>
+                            </div>
+							
+							
+                    </div>	
+                </div>	
+			</div>	
+        </div>
+    </div>
+</div>
+</div>
+</div>
+
+ <script type="text/javascript">
+    $(document).ready(function() {
+        $('#print').gentcpdf({
+            content: '#print-content',
+            src: "<?php echo $this->url('print', ['action' => 'index']); ?>",
+            orentation: "P",
+            size: 'A4',
+        });
+    });
+	
+    </script>

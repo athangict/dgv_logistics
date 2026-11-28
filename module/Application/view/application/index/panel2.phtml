@@ -1,0 +1,485 @@
+<?php
+/**
+ * View -- of Application/IndexController/panel1Action
+ * chophel@athang.com
+ */
+	$this->headTitle($title);
+	//print_r($quater);exit;
+?>
+<?php //echo $this->tabs_helper(array(5,6)); ?>
+<div class="page-header">
+    <div class ="row">
+		<div class ="col-lg-6">
+			<h1>Dashboard</h1>
+		</div>
+	</div>
+</div>
+<div class ="row">
+	<form id="#form" method="post" action="<?php echo $this->url('application',array('action'=>'panel2')); ?>"  enctype="multipart/form-data" >
+			<div class="col-lg-2">
+				<label for="period" class="control-label"><b>Period</b> </label>
+				<select name="period" id="period" class="form-control" onchange='this.form.submit()'>
+					<option value=""></option>
+					<?php foreach($period as $periods):?>
+						<option value="<?php echo $periods['id'];?>" <?php echo ($period_id==$periods['id'])?'selected':'';?>>
+							<?php echo $periods['period']; ?>
+						</option>
+					<?php endforeach; ?>
+				</select>
+			</div>
+		</form>
+	</div>
+	<br><!-- /.page-header -->
+<div class="page-body">
+	<div class="container-xl">
+		<div class="row row-deck row-cards">
+		    <div class="col-lg-12">
+				<?php 
+				$location=$targetObj->getDistinct('location',array('year'=>date('Y'),'period'=>$period_id));
+				if($period_id==1){?>
+					<div class="col-lg-6">
+					<div class="card">
+						<div class="card-body">
+							<h3 class="card-title" align="center"> OverAll Revenue</h3>
+							<div id="charta" class="canvas-chart"></div>
+							<?php 
+								$Total_res = array();
+								$Total_res1 = array();
+								//$target_re = $this->targetObj->getSum(array('types'=>0,'year'=>date('Y'),'period'=>$period_id), 'target');
+								foreach($quater as $q):
+									$target_re = $this->targetObj->getSum(array('types'=>0,'year'=>date('Y'),'period'=>$period_id,'sub_period'=>$q['id']), 'target');
+									array_push($Total_res,array("label"=>$q['name'],"y"=>$target_re));
+									$incon=$cashmemoObj->getSumQuaterly($q['id'], 'total');
+									$thirdcon=$billdtlObj->getSumQuaterly($q['id'], 'bd.total');
+									$act_revenue = $incon+$thirdcon;
+									
+								array_push($Total_res1,array("label"=>$q['name'],"y"=>$act_revenue));
+								endforeach;?>
+						</div>
+					</div>
+				</div>
+				<div class="col-lg-6">
+					<div class="card">
+						<div class="card-body">
+							<h3 class="card-title" align="center"> OverAll Profit</h3>
+							<div id="chartap" class="canvas-chart"></div>
+							<?php 
+								$Total_pfs = array();
+								$Total_pfs1 = array();
+				
+								foreach($quater as $q):
+									$target_re = $this->targetObj->getSum(array('types'=>1,'year'=>date('Y'),'period'=>$period_id,'sub_period'=>$q['id']), 'target');
+									array_push($Total_pfs,array("label"=>$q['name'],"y"=>$target_re));
+									$incon=$cashmemoObj->getSumQuaterly($q['id'], 'total');
+									$thirdcon=$billdtlObj->getSumQuaterly($q['id'], 'bd.profit');
+									$act_profit = $incon+$thirdcon;
+								array_push($Total_pfs1,array("label"=>$q['name'],"y"=>$act_profit));
+								endforeach;?>
+						</div>
+					</div>
+				</div>
+					<?php for($i=0;$i<sizeof($location);$i++){?>
+				<div class="col-lg-6">
+					<div class="card">
+						<div class="card-body">
+							<h3 class="card-title" align="center"><?php echo $locationObj->getcolumn($location[$i],'location').' Revenue'; ?></h3>
+							<div id="chart<?php echo $i; ?>" class="canvas-chart"></div>
+							<?php 
+								$Total_re = array();
+								$Total_re1 = array();
+										foreach($quater as $q):
+											$target_re = $this->targetObj->getSumQuaterly($q['id'],'target',array('types'=>0,'year'=>date('Y'),'location'=>$location[$i],'period'=>2));
+											array_push($Total_re,array("label"=>$q['name'],"y"=>$target_re));
+											$act_revenue = 0;
+											if($location[$i]!=10){
+										$act_revenue =$cashmemoObj->getSumQuaterly($q['id'], 'total',array('memo_dtl'=>$location[$i]));
+											}
+											else{
+												$act_revenue =$billdtlObj->getSumQuaterly($q['id'], 'bd.total');
+											}
+										array_push($Total_re1,array("label"=>$q['name'],"y"=>$act_revenue));
+										endforeach;?>
+						</div>
+					</div>
+				</div>
+				<script>
+					$(function () {
+						
+						var chart<?php echo $i; ?> = new CanvasJS.Chart("chart<?php echo $i; ?>", {
+							animationEnabled: true,
+					exportFileName: "Revenue",
+					exportEnabled: true,
+					// legend: {
+					//     verticalAlign: "center",
+					//     horizontalAlign: "right",
+						
+					// },
+					axisX: {
+						title: "Year"
+					},
+					axisY: {
+						title: "Revenue"
+					},
+					theme: "light",
+					axisX: {
+								interval: 1
+							},
+					data: [
+						{
+							type: "column",
+							toolTipContent: "Revenue:{y}",
+							legendText: "Target Revenue",
+							showInLegend: "true",
+							indexLabelPlacement: "outside",
+							dataPoints: <?php echo json_encode($Total_re, JSON_NUMERIC_CHECK); ?>
+						},
+						{
+							type: "column",
+							toolTipContent: "Actual Revenue:{y}",
+							legendText: "Actual Revenue",
+							showInLegend: "true",
+						//	indexLabel: "#total", 
+							indexLabelPlacement: "outside",
+							dataPoints: <?php echo json_encode($Total_re1, JSON_NUMERIC_CHECK); ?>
+						}
+					]
+						});
+						chart<?php echo $i; ?>.render();
+					});
+				</script>
+				<div class="col-lg-6">
+					<div class="card">
+						<div class="card-body">
+							<h3 class="card-title" align="center"><?php echo $locationObj->getcolumn($location[$i],'location').' Profit'; ?></h3>
+							<div id="charts<?php echo $i; ?>" class="canvas-chart"></div>
+							<?php 
+								$Total_pf = array();
+								$Total_pf1 = array();
+								
+										foreach($quater as $q):
+											$target_pf = $this->targetObj->getSumQuaterly($q['id'],'target',array('types'=>1,'year'=>date('Y'),'location'=>$location[$i],'period'=>2));
+											array_push($Total_pf,array("label"=>$q['name'],"y"=>$target_pf));
+											$act_profit = 0;
+											if($location[$i]!=10){
+										$act_profit =$cashmemoObj->getSumQuaterly($q['id'], 'total',array('memo_dtl'=>$location[$i]));
+											}
+											else{
+												$act_profit =$billdtlObj->getSumQuaterly($q['id'], 'bd.profit');
+											}
+										array_push($Total_pf1,array("label"=>$q['name'],"y"=>$act_profit));
+										endforeach;?>
+						</div>
+					</div>
+				</div>
+				<script>
+					$(function () {
+						
+						var charts<?php echo $i; ?> = new CanvasJS.Chart("charts<?php echo $i; ?>", {
+							animationEnabled: true,
+					exportFileName: "Profit",
+					exportEnabled: true,
+					// legend: {
+					//     verticalAlign: "center",
+					//     horizontalAlign: "right",
+						
+					// },
+					axisX: {
+						title: "Year"
+					},
+					axisY: {
+						title: "Profit"
+					},
+					theme: "light",
+					axisX: {
+								interval: 1
+							},
+					data: [
+						{
+							type: "column",
+							toolTipContent: "Profit:{y}",
+							legendText: "Target Profit",
+							showInLegend: "true",
+							indexLabelPlacement: "outside",
+							dataPoints: <?php echo json_encode($Total_pf, JSON_NUMERIC_CHECK); ?>
+						},
+						{
+							type: "column",
+							toolTipContent: "Actual Profit:{y}",
+							legendText: "Actual Profit",
+							showInLegend: "true",
+						//	indexLabel: "#total", 
+							indexLabelPlacement: "outside",
+							dataPoints: <?php echo json_encode($Total_pf1, JSON_NUMERIC_CHECK); ?>
+						}
+					]
+						});
+						charts<?php echo $i; ?>.render();
+					});
+				</script>
+					<?php }
+					
+				}
+				else
+				{?><div class="col-lg-6">
+					<div class="card">
+						<div class="card-body">
+							<h3 class="card-title" align="center"> OverAll Revenue</h3>
+							<div id="charta" class="canvas-chart"></div>
+							<?php 
+								$Total_res = array();
+								$Total_res1 = array();
+							
+								foreach($month as $m):
+									$target_res = $this->targetObj->getSum(array('types'=>0,'year'=>date('Y'),'period'=>$period_id,'sub_period'=>$m['id']), 'target');
+									array_push($Total_res,array("label"=>$m['name'],"y"=>$target_res));
+									$incon=$cashmemoObj->getSumMonthly(date('Y'),$m['id'], 'total');
+									$thirdcon=$billdtlObj->getSumMonthly(date('Y'),$m['id'], 'bd.total');
+									$act_revenue = $incon+$thirdcon;
+									
+								array_push($Total_res1,array("label"=>$m['name'],"y"=>$act_revenue));
+								endforeach;?>
+						</div>
+					</div>
+				</div>
+				<div class="col-lg-6">
+					<div class="card">
+						<div class="card-body">
+							<h3 class="card-title" align="center"> OverAll Profit</h3>
+							<div id="chartap" class="canvas-chart"></div>
+							<?php 
+								$Total_pfs = array();
+								$Total_pfs1 = array();
+								
+								foreach($month as $m):
+									$target_re = $this->targetObj->getSum(array('types'=>1,'year'=>date('Y'),'period'=>$period_id,'sub_period'=>$m['id']), 'target');
+									array_push($Total_pfs,array("label"=>$m['name'],"y"=>$target_re));
+									$incon=$cashmemoObj->getSumMonthly(date('Y'),$m['id'], 'total');
+									$thirdcon=$billdtlObj->getSumMonthly(date('Y'),$m['id'], 'bd.profit');
+									$act_profit = $incon+$thirdcon;
+								array_push($Total_pfs1,array("label"=>$m['name'],"y"=>$act_profit));
+								endforeach;?>
+						</div>
+					</div>
+				</div>
+					
+					<?php for($i=0;$i<sizeof($location);$i++)
+					{?>
+					<div class="col-lg-6">
+						<div class="card">
+							<div class="card-body">
+								<h3 class="card-title" align="center"><?php echo $locationObj->getcolumn($location[$i],'location').' Revenue'; ?></h3>
+								<div id="chart<?php echo $i; ?>" class="canvas-chart"></div>
+								<?php 
+									$Total_re = array();
+									$Total_re1 = array();
+									
+									foreach($month as $m):
+										$target_re = $this->targetObj->getColumn(array('types'=>0,'year'=>date('Y'),'location'=>$location[$i],'period'=>$period_id,'sub_period'=>$m['id']), 'target');
+										array_push($Total_re,array("label"=>$m['name'],"y"=>$target_re));
+										$act_revenue = 0;
+										if($location[$i]!=10){
+										$act_revenue =$cashmemoObj->getSumMonthly(date('Y'),$m['id'], 'total',array('memo_dtl'=>$location[$i]));
+										}
+										else{
+											$act_revenue =$billdtlObj->getSumMonthly(date('Y'),$m['id'], 'bd.total');
+										}
+										array_push($Total_re1,array("label"=>$m['name'],"y"=>$act_revenue));
+									endforeach;?>
+							</div>
+						</div>
+					</div>
+					<script>
+						$(function () {
+						
+						var chart<?php echo $i; ?> = new CanvasJS.Chart("chart<?php echo $i; ?>", {
+							animationEnabled: true,
+						exportFileName: "Revenue",
+						exportEnabled: true,
+						axisX: {
+							title: "Year"
+						},
+						axisY: {
+							title: "Revenue"
+						},
+						theme: "light",
+						axisX: {
+									interval: 1
+								},
+						data: [
+							{
+								type: "column",
+								toolTipContent: "Revenue:{y}",
+								legendText: "Target Revenue",
+								showInLegend: "true",
+								indexLabelPlacement: "outside",
+								dataPoints: <?php echo json_encode($Total_re, JSON_NUMERIC_CHECK); ?>
+							},
+							{
+								type: "column",
+								toolTipContent: "Actual Revenue:{y}",
+								legendText: "Actual Revenue",
+								showInLegend: "true",
+							//	indexLabel: "#total", 
+								indexLabelPlacement: "outside",
+								dataPoints: <?php echo json_encode($Total_re1, JSON_NUMERIC_CHECK); ?>
+							}
+						]
+							});
+							chart<?php echo $i; ?>.render();
+						});
+					</script>
+					<div class="col-lg-6">
+						<div class="card">
+							<div class="card-body">
+								<h3 class="card-title" align="center"><?php echo $locationObj->getcolumn($location[$i],'location').' Profit'; ?></h3>
+								<div id="charts<?php echo $i; ?>" class="canvas-chart"></div>
+								<?php 
+									$Total_pf = array();
+									$Total_pf1 = array();
+									
+										foreach($month as $m):
+											$target_pf = $this->targetObj->getColumn(array('types'=>1,'year'=>date('Y'),'location'=>$location[$i],'period'=>$period_id,'sub_period'=>$m['id']), 'target');
+											array_push($Total_pf,array("label"=>$m['name'],"y"=>$target_pf));
+											$act_profit = 0;
+											if($location[$i]!=10){
+										$act_profit =$cashmemoObj->getSumMonthly(date('Y'),$m['id'], 'total',array('memo_dtl'=>$location[$i]));
+											}
+											else{
+												$act_profit =$billdtlObj->getSumMonthly(date('Y'),$m['id'], 'bd.profit');
+											}
+										array_push($Total_pf1,array("label"=>$m['name'],"y"=>$act_profit));
+										endforeach;?>
+							</div>
+						</div>
+					</div>
+					<script>
+					$(function () {
+						
+						var charts<?php echo $i; ?> = new CanvasJS.Chart("charts<?php echo $i; ?>", {
+							animationEnabled: true,
+					exportFileName: "Profit",
+					exportEnabled: true,
+					// legend: {
+					//     verticalAlign: "center",
+					//     horizontalAlign: "right",
+						
+					// },
+					axisX: {
+						title: "Year"
+					},
+					axisY: {
+						title: "Profit"
+					},
+					theme: "light",
+					axisX: {
+								interval: 1
+							},
+					data: [
+						{
+							type: "column",
+							toolTipContent: "Profit:{y}",
+							legendText: "Target Profit",
+							showInLegend: "true",
+							indexLabelPlacement: "outside",
+							dataPoints: <?php echo json_encode($Total_pf, JSON_NUMERIC_CHECK); ?>
+						},
+						{
+							type: "column",
+							toolTipContent: "Actual Profit:{y}",
+							legendText: "Actual Profit",
+							showInLegend: "true",
+						//	indexLabel: "#total", 
+							indexLabelPlacement: "outside",
+							dataPoints: <?php echo json_encode($Total_pf1, JSON_NUMERIC_CHECK); ?>
+						}
+					]
+						});
+						charts<?php echo $i; ?>.render();
+					});
+				</script>
+				<?php }
+			}
+				?>
+			</div>	
+		</div>	
+	</div>			
+</div>
+<script>
+	$('.app_icon').each(function(){
+		$(this).bind('click',function(){
+			location.href=$(this).attr('data-url');
+		});
+	});
+	$(function () {
+		var charta = new CanvasJS.Chart("charta", {
+            animationEnabled: true,
+			exportFileName: "TotalRevenue",
+            exportEnabled: true,
+			axisX: {
+				title: "Year"
+			},
+			axisY: {
+				title: "Revenue"
+			},
+            theme: "light",
+			axisX: {
+						interval: 1
+					},
+			data: [
+				{
+					type: "column",
+					toolTipContent: "Target Revenue:{y}",
+					legendText: "Target Revenue",
+					showInLegend: "true",
+					indexLabelPlacement: "outside",
+					dataPoints: <?php echo json_encode($Total_res, JSON_NUMERIC_CHECK); ?>
+				},
+				{
+					type: "column",
+					toolTipContent: "Actual Revenue:{y}",
+					legendText: "Actual Revenue",
+					showInLegend: "true",
+				//	indexLabel: "#total", 
+					indexLabelPlacement: "outside",
+					dataPoints: <?php echo json_encode($Total_res1, JSON_NUMERIC_CHECK); ?>
+				}
+            ]
+        });
+        charta.render();
+		var chartap = new CanvasJS.Chart("chartap", {
+            animationEnabled: true,
+			exportFileName: "TotalProfit",
+            exportEnabled: true,
+			axisX: {
+				title: "Year"
+			},
+			axisY: {
+				title: "Profit"
+			},
+            theme: "light",
+			axisX: {
+						interval: 1
+					},
+			data: [
+				{
+					type: "column",
+					toolTipContent: "Target Profit:{y}",
+					legendText: "Target Profit",
+					showInLegend: "true",
+					indexLabelPlacement: "outside",
+					dataPoints: <?php echo json_encode($Total_pfs, JSON_NUMERIC_CHECK); ?>
+				},
+				{
+					type: "column",
+					toolTipContent: "Actual Profit:{y}",
+					legendText: "Actual Profit",
+					showInLegend: "true",
+				//	indexLabel: "#total", 
+					indexLabelPlacement: "outside",
+					dataPoints: <?php echo json_encode($Total_pfs1, JSON_NUMERIC_CHECK); ?>
+				}
+            ]
+        });
+        chartap.render();
+	});
+</script>

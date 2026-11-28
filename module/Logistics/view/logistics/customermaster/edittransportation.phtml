@@ -1,0 +1,43 @@
+<?php
+/**
+ * 
+ * View -- of Tour/MasterController/addtransactionAction
+ * 
+ */
+ foreach($transportation as $transportations):
+		extract($transportations);
+	endforeach;
+?>
+
+<form method="post" action="<?php echo $this->url('masters', array('action' => 'edittransportation')); ?>" enctype="multipart/form-data">
+<input type="hidden" name="id"  value="<?php echo $transportations['id'];?>">
+	<div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+        <h4 class="modal-title"> <i class="fa fa-asterisk"></i>Edit Customer</h4>
+    </div> <!-- /modal-header -->
+    <div class="modal-body">
+		<div class="panel panel-default">                       
+			<div class="panel-body">   
+				<div  class="form-group">
+					<label for="transportation_type" class="control-label">Type</label>
+					<input class="form-control" type="transportation_type" name="transportation_type" id="transportation_type"  value="<?php echo $transportations['transportation_type']; ?>"   required />
+				</div>
+                <!-- <div  class="form-group">
+					<label for="description" class="control-label">Description</label>
+					<input class="form-control" type="text" name="description" id="description"  value="<?php echo $transportations['description']; ?>"  />
+				</div> -->
+			</div>
+		</div>
+	</div>
+    </div> <!-- /modal-body -->
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-success"><i class="fa fa-check"></i> Save </button>
+        <button type="button" class="btn btn-warning" data-dismiss="modal" ><i class="fa fa-times"></i> Cancel </button> 
+    </div>  
+</form>
+<script>
+	$('document').ready(function(){
+		$('form select').chosen();
+		
+	});
+</script>

@@ -1,0 +1,486 @@
+<style>
+  .highlighted-row {
+    background-color: #daf0d3; /* Set your desired background color here */
+  }
+</style>
+<?php
+/**
+ * 
+ * View -- of Accounts/TransactionController/viewtransactionAction
+ * 
+ */
+?>
+<?php 
+	foreach($this->postage as $row ):
+		extract($row);
+	endforeach;
+if($row['service'] != 7 AND $row['service'] != 12):?>
+<div class="space"></div>
+<div class="col-lg-12">
+	<div class="widget-box transparent">
+		<div class="widget-header widget-header-large">
+			<h5 class="widget-title grey lighter">
+			<i class="ace-icon fa fa-file-text-o fa-2x blue"></i>
+				<b><?php echo $article_no;?> | <?php echo $this->subserviceObj->getColumn($sub_service,'sub_service');?>(<?php echo $this->serviceObj->getColumn($service,'service');?>)</b>
+			</h5>
+			<div class="widget-toolbar hidden-xs">
+				<?php echo $this->button(2,$id);?>
+			</div>
+		</div>
+		<div class="widget-body">
+			<div class="widget-main padding-24">
+				<div id="report-print">
+					<div class="row" id="convert-tb0">
+						<div class="col-lg-9" id="convert-tb1">
+							<ul class="list-unstyled spaced">
+								<li>
+									<i class="ace-icon fa fa-caret-left blue"></i><b>Country : </b> <?php echo $this->countryObj->getColumn($country,'name'); ?>
+								</li>
+								<li>
+									<i class="ace-icon fa fa-caret-left blue"><b></i>City :</b> <?php  echo $this->cityObj->getColumn($city,'city'); ?> 
+								</li>
+							</ul>
+						</div>
+					</div>
+					<div class="row" id="convert-tb0">
+						<div class="col-lg-9" id="convert-tb1">
+						<h5 class="widget-title grey lighter">
+							<i class="ace-icon fa fa-plane fa-2x purple"></i>
+							<b>From Address</b>
+						</h5>
+							<ul class="list-unstyled spaced">
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Name : </b> <?php echo $from_name;?>
+								</li>
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Address : </b> <?php echo $to_name;?>
+								</li>
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Email : </b> <?php echo $from_email_address;?>
+								</li>
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Mobile Number : </b> <?php echo $from_mobile_number;?>
+								</li>
+							</ul>
+						</div>
+						<div class="col-lg-3" id="convert-tb3">
+							<h5 class="widget-title grey lighter">
+								<i class="ace-icon fa fa-home fa-2x blue"></i>
+								<b>To Address</b>
+							</h5>
+							<ul class="list-unstyled spaced">
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Name : </b> <?php echo $to_name;?>
+								</li>
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Address : </b> <?php echo $to_address;?>
+								</li>
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Post Office : </b> <?php echo $po_name;?>
+								</li>
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Post Code : </b> <?php echo $post_code;?>
+								</li>
+							</ul>
+						</div>
+					</div>
+					<div class="row">
+					    <div class="col-lg-12">
+							<h5 class="widget-title grey lighter">
+								<i class="ace-icon fa fa-balance-scale  fa-2x red"></i>
+								<b>Charges for Weight of <?php echo $weight;?> Grams</b>
+							</h5> 
+							<table class="table">
+								<thead>
+									<th style="font-size:14px">Heading</th>
+									<th style="font-size:14px">Rate</th>
+								</thead>
+								<tbody>
+									<tr>
+										<td style="font-size:13px">Registration Fee</td>
+										<td style="font-size:13px"><?php echo $registration_fee;?></td>
+									</tr>
+									<tr>
+										<td style="font-size:13px">Advice of delivery</td>
+										<td style="font-size:13px"><?php echo $advice_delivery_fee;?></td>
+									</tr>
+									<tr>
+										<td style="font-size:13px">Insurance Amount</td>
+										<td style="font-size:13px"><?php echo $insurance_amount;?></td>
+									</tr>
+									<tr>
+										<td style="font-size:13px">Postage Rate</td>
+										<td style="font-size:13px"><?php echo $postage_rate;?></td>
+									</tr>
+									<tr>
+										<td style="font-size:13px">Other Charges</td>
+										<td style="font-size:13px"><?php echo $other_charges;?></td>
+									</tr>
+									<tr>
+										<td style="font-size:13px">Stamp Pasted</td>
+										<td style="font-size:13px"><?php echo $prepaid_mode;?></td>
+									</tr>
+									<tr>
+										<td style="font-size:13px"><b>Total Amount</b></td>
+										<td style="font-size:13px"><b><?php echo $total_amt;?></b></td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div><?php 
+foreach($bulkbook as $bulkbooks):?>
+<div class="space"></div>
+<div class="col-lg-12">
+	<div class="widget-box transparent">
+		<div class="widget-header widget-header-large">
+			<h5 class="widget-title grey lighter">
+				<i class="ace-icon fa fa-file-text-o green"></i>
+				<b><?php echo $bulkbooks['article_no'];?> | <?php echo $this->subserviceObj->getColumn($bulkbooks['sub_service'],'sub_service');?>(<?php echo $this->serviceObj->getColumn($bulkbooks['service'],'service');?>)</b>
+			</h5>
+		</div>
+		<div class="widget-body">
+			<div class="widget-main padding-24">
+				<div id="report-print">
+					<div class="row" id="convert-tb0">
+						<div class="col-lg-9" id="convert-tb1">
+							<ul class="list-unstyled spaced">
+								<li>
+									<i class="ace-icon fa fa-caret-left blue"></i><b>Country : </b> <?php echo $this->countryObj->getColumn($bulkbooks['country'],'name'); ?>
+								</li>
+								<li>
+									<i class="ace-icon fa fa-caret-left blue"><b></i>City :</b> <?php  echo $this->cityObj->getColumn($bulkbooks['city'],'city'); ?> 
+								</li>
+							</ul>
+						</div>
+					</div>
+					<div class="row" id="convert-tb0">
+						<div class="col-lg-9" id="convert-tb1">
+						<h5 class="widget-title grey lighter">
+							<i class="ace-icon fa fa-plane fa-2x purple"></i>
+							<b>From Address</b>
+						</h5>
+							<ul class="list-unstyled spaced">
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Name : </b> <?php echo $bulkbooks['from_name'];?>
+								</li>
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Address : </b> <?php echo $bulkbooks['to_name'];?>
+								</li>
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Email : </b> <?php echo $bulkbooks['from_email_address'];?>
+								</li>
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Mobile Number : </b> <?php echo $bulkbooks['from_mobile_number'];?>
+								</li>
+							</ul>
+						</div>
+						<div class="col-lg-3" id="convert-tb3">
+							<h5 class="widget-title grey lighter">
+								<i class="ace-icon fa fa-home fa-2x blue"></i>
+								<b>To Address</b>
+							</h5>
+							<ul class="list-unstyled spaced">
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Name : </b> <?php echo $bulkbooks['to_name'];?>
+								</li>
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Address : </b> <?php echo $bulkbooks['to_address'];?>
+								</li>
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Post Office : </b> <?php echo $bulkbooks['po_name'];?>
+								</li>
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Post Code : </b> <?php echo $bulkbooks['post_code'];?>
+								</li>
+							</ul>
+						</div>
+					</div>
+					<div class="row">
+					    <div class="col-lg-12">
+						<h5 class="widget-title grey lighter">
+								<i class="ace-icon fa fa-balance-scale  fa-2x red"></i>
+								<b>Charges for Weight of <?php echo $bulkbooks['weight'];?> Grams</b>
+							</h5> 
+							<table class="table">
+								<thead>
+									<th style="font-size:14px">Heading</th>
+									<th style="font-size:14px">Rate</th>
+								</thead>
+								<tbody>
+									<tr>
+										<td style="font-size:13px">Registration Fee</td>
+										<td style="font-size:13px"><?php echo $bulkbooks['registration_fee'];?></td>
+									</tr>
+									<tr>
+										<td style="font-size:13px">Advice of delivery</td>
+										<td style="font-size:13px"><?php echo $bulkbooks['advice_delivery_fee'];?></td>
+									</tr>
+									<tr>
+										<td style="font-size:13px">Insurance Amount</td>
+										<td style="font-size:13px"><?php echo $bulkbooks['insurance_amount'];?></td>
+									</tr>
+									<tr>
+										<td style="font-size:13px">Postage Rate</td>
+										<td style="font-size:13px"><?php echo $bulkbooks['postage_rate'];?></td>
+									</tr>
+									<tr>
+										<td style="font-size:13px">Other Charges</td>
+										<td style="font-size:13px"><?php echo $bulkbooks['other_charges'];?></td>
+									</tr>
+									<tr>
+										<td style="font-size:13px">Stamp Pasted</td>
+										<td style="font-size:13px"><?php echo $bulkbooks['prepaid_mode'];?></td>
+									</tr>
+									<tr>
+										<td style="font-size:13px"><b>Total Amount</b></td>
+										<td style="font-size:13px"><b><?php echo $total_amt;?></b></td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div><?php endforeach;else:?>
+<div class="space"></div>
+<div class="col-lg-12">
+	<div class="widget-box transparent">
+		<div class="widget-header widget-header-large">
+			<h5 class="widget-title grey lighter">
+				<i class="ace-icon fa fa-file-text-o fa-2x blue"></i>
+				<b><?php echo $this->subserviceObj->getColumn($sub_service,'sub_service');?>(<?php echo $this->serviceObj->getColumn($service,'service');?>)</b>
+			</h5>
+			<div class="widget-toolbar hidden-xs">
+				<?php echo $this->button(2,$id);?>
+			</div>
+		</div>
+		<div class="widget-body">
+			<div class="widget-main padding-24">
+				<div id="report-print">
+					<div class="row" id="convert-tb0">
+					<div class="col-lg-9" id="convert-tb1">
+						<h5 class="widget-title grey lighter">
+							<i class="ace-icon fa fa-money fa-2x green"></i>
+							<b>Cheque Details</b>
+						</h5>
+							<ul class="list-unstyled spaced">
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Number : </b> <?php echo $mo_number;?>
+								</li>
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Date : </b> <?php echo $mo_cheque_date;?>
+								</li>
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Bank : </b> <?php echo $mo_bank;?>
+								</li>
+							</ul>
+						</div>
+						<div class="col-lg-9" id="convert-tb1">
+						<h5 class="widget-title grey lighter">
+							<i class="ace-icon fa fa-plane fa-2x purple"></i>
+							<b>From Address</b>
+						</h5>
+							<ul class="list-unstyled spaced">
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Name : </b> <?php echo $from_name;?>
+								</li>
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Address : </b> <?php echo $to_name;?>
+								</li>
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Email : </b> <?php echo $from_email_address;?>
+								</li>
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Mobile Number : </b> <?php echo $from_mobile_number;?>
+								</li>
+							</ul>
+						</div>
+						<div class="col-lg-3" id="convert-tb3">
+							<h5 class="widget-title grey lighter">
+								<i class="ace-icon fa fa-home fa-2x blue"></i>
+								<b>To Address</b>
+							</h5>
+							<ul class="list-unstyled spaced">
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Name : </b> <?php echo $to_name;?>
+								</li>
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Address : </b> <?php echo $to_address;?>
+								</li>
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Post Office : </b> <?php echo $po_name;?>
+								</li>
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Post Code : </b> <?php echo $post_code;?>
+								</li>
+							</ul>
+						</div>
+					</div>
+					<div class="row">
+					    <div class="col-lg-12">
+							<h5 class="widget-title grey lighter">
+								<i class="ace-icon fa fa-balance-scale  fa-2x red"></i>
+								<b>Charges for Money Value of <?php echo $money_value;?> </b>
+							</h5> 
+							<table class="table">
+								<thead>
+									<th style="font-size:14px">Heading</th>
+									<th style="font-size:14px">Rate</th>
+								</thead>
+								<tbody>
+									<tr>
+										<td style="font-size:13px">Transmission Fee</td>
+										<td style="font-size:13px"><?php echo $mo_transmission_fee;?></td>
+									</tr>
+									<tr>
+										<td style="font-size:13px">Postage Rate</td>
+										<td style="font-size:13px"><?php echo $postage_rate;?></td>
+									</tr>
+									<tr>
+										<td style="font-size:13px">Other Charges</td>
+										<td style="font-size:13px"><?php echo $other_charges;?></td>
+									</tr>
+									<tr>
+										<td style="font-size:13px"><b>Total Amount</b></td>
+										<td style="font-size:13px"><b><?php echo $total_amt;?></b></td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div><?php 
+foreach($bulkbook as $bulkbooks):?>
+<div class="space"></div>
+<div class="col-lg-12">
+	<div class="widget-box transparent">
+		<div class="widget-header widget-header-large">
+			<h5 class="widget-title grey lighter">
+				<i class="ace-icon fa fa-file-text-o green"></i>
+				<b> <?php echo $this->subserviceObj->getColumn($bulkbooks['sub_service'],'sub_service');?>(<?php echo $this->serviceObj->getColumn($bulkbooks['service'],'service');?>)</b>
+			</h5>
+		</div>
+		<div class="widget-body">
+			<div class="widget-main padding-24">
+				<div id="report-print">
+					<div class="row" id="convert-tb0">
+						<div class="col-lg-9" id="convert-tb1">
+						<h5 class="widget-title grey lighter">
+							<i class="ace-icon fa fa-money fa-2x green"></i>
+							<b>Cheque Details</b>
+						</h5>
+							<ul class="list-unstyled spaced">
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Number : </b> <?php echo $bulkbooks['mo_number'];?>
+								</li>
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Date : </b> <?php echo $bulkbooks['mo_cheque_date'];?>
+								</li>
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Bank : </b> <?php echo $bulkbooks['mo_bank'];?>
+								</li>
+							</ul>
+						</div>
+						<div class="col-lg-9" id="convert-tb1">
+						<h5 class="widget-title grey lighter">
+							<i class="ace-icon fa fa-plane fa-2x purple"></i>
+							<b>From Address</b>
+						</h5>
+							<ul class="list-unstyled spaced">
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Name : </b> <?php echo $bulkbooks['from_name'];?>
+								</li>
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Address : </b> <?php echo $bulkbooks['to_name'];?>
+								</li>
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Email : </b> <?php echo $bulkbooks['from_email_address'];?>
+								</li>
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Mobile Number : </b> <?php echo $bulkbooks['from_mobile_number'];?>
+								</li>
+							</ul>
+						</div>
+						<div class="col-lg-3" id="convert-tb3">
+							<h5 class="widget-title grey lighter">
+								<i class="ace-icon fa fa-home fa-2x blue"></i>
+								<b>To Address</b>
+							</h5>
+							<ul class="list-unstyled spaced">
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Name : </b> <?php echo $bulkbooks['to_name'];?>
+								</li>
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Address : </b> <?php echo $bulkbooks['to_address'];?>
+								</li>
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Post Office : </b> <?php echo $bulkbooks['po_name'];?>
+								</li>
+								<li>
+									<i class="ace-icon fa fa-caret-right blue"><b></i>Post Code : </b> <?php echo $bulkbooks['post_code'];?>
+								</li>
+							</ul>
+						</div>
+					</div>
+					<div class="row">
+					    <div class="col-lg-12">
+						<h5 class="widget-title grey lighter">
+								<i class="ace-icon fa fa-balance-scale  fa-2x red"></i>
+								<b>Charges for Weight of <?php echo $bulkbooks['weight'];?> Grams</b>
+							</h5> 
+							<table class="table">
+								<thead>
+									<th style="font-size:14px">Heading</th>
+									<th style="font-size:14px">Rate</th>
+								</thead>
+								<tbody>
+									<tr>
+										<td style="font-size:13px">Transmission Fee</td>
+										<td style="font-size:13px"><?php echo $bulkbooks['mo_transmission_fee'];?></td>
+									</tr>
+									<tr>
+										<td style="font-size:13px">Postage Rate</td>
+										<td style="font-size:13px"><?php echo $bulkbooks['postage_rate'];?></td>
+									</tr>
+									<tr>
+										<td style="font-size:13px">Other Charges</td>
+										<td style="font-size:13px"><?php echo $bulkbooks['other_charges'];?></td>
+									</tr>
+									<tr>
+										<td style="font-size:13px"><b>Total Amount</b></td>
+										<td style="font-size:13px"><b><?php echo $total_amt;?></b></td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div><?php endforeach;endif;?>
+<div class="modal fade" id="modal" tabindex="-1" role="dialog" aria-hidden="true">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+		</div><!-- /.modal-content -->
+	</div><!-- /.modal-dialog -->
+</div><!-- /.modal -->
+<script>
+  // Add the 'highlighted-row' class to odd rows using JavaScript
+  var rows = document.querySelectorAll('tbody tr');
+  for (var i = 0; i < rows.length; i++) {
+    if (i % 2 === 0) {
+      rows[i].classList.add('highlighted-row');
+    }
+  }
+</script>

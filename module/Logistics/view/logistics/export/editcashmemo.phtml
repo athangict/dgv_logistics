@@ -1,0 +1,604 @@
+<?php
+$this->headTitle($this->title);
+
+foreach($exp as $exports):
+    extract($exports);
+endforeach;
+
+$gstValue         = isset($exports['gst']) ? $exports['gst'] : 0;
+$gstchargedValue  = isset($exports['gstcharged']) ? $exports['gstcharged'] : 0;
+$grandtotalValue  = isset($exports['grandtotal']) ? $exports['grandtotal'] : 0;
+?>
+
+<form id="form"
+      method="post"
+      action="<?php echo $this->url('export', array('action' => 'editcashmemo')); ?>"
+      enctype="multipart/form-data">
+
+<input type="hidden" name="id" value="<?php echo $exports['id'];?>">
+
+<div class="row">
+<div class="col-lg-12">
+
+<div class="widget-box transparent">
+
+<div class="widget-header widget-header-smaller">
+    <h4 class="widget-title blue bolder smaller">
+        Edit Cash Receipt
+    </h4>
+</div>
+
+<br>
+
+<div class="widget-body">
+<div class="widget-main padding-24">
+
+<div class="row">
+
+<!-- DATE -->
+<div class="form-group col-lg-3">
+    <label>Memo Date</label>
+
+    <div class="date input-group"
+         id="date"
+         data-date-format="yyyy-mm-dd">
+
+        <input class="form-control"
+               name="date"
+               type="text"
+               value="<?php echo $exports['date']; ?>"
+               required>
+
+        <span class="input-group-addon add-on">
+            <i class="fa fa-calendar"></i>
+        </span>
+    </div>
+</div>
+
+<!-- END -->
+<div class="form-group col-lg-3">
+    <label>From To</label>
+
+    <div class="date input-group"
+         id="end"
+         data-date-format="yyyy-mm-dd">
+
+        <input class="form-control"
+               name="end"
+               type="text"
+               value="<?php echo $exports['end']; ?>"
+               required>
+
+        <span class="input-group-addon add-on">
+            <i class="fa fa-calendar"></i>
+        </span>
+    </div>
+</div>
+
+<!-- LOCATION -->
+<div class="form-group col-lg-3">
+<label>Location</label>
+
+<select class="form-control"
+        name="location"
+        required>
+
+<option value=""></option>
+
+<?php foreach($locations as $loc): ?>
+
+<option value="<?php echo $loc['id'];?>"
+<?php echo ($loc['id']==$exports['memo_dtl'])?'selected':'';?>>
+
+<?php echo $loc['location'];?>
+
+</option>
+
+<?php endforeach; ?>
+
+</select>
+</div>
+
+<!-- NAME -->
+<div class="form-group col-lg-3">
+<label>Name</label>
+
+<input type="text"
+       class="form-control"
+       name="name"
+       value="<?php echo $exports['name']; ?>">
+</div>
+
+<!-- ADDRESS -->
+<div class="form-group col-lg-3">
+<label>Address</label>
+
+<input type="text"
+       class="form-control"
+       name="address"
+       value="<?php echo $exports['address']; ?>">
+</div>
+
+<!-- CONTACT -->
+<div class="form-group col-lg-3">
+<label>Contact</label>
+
+<input type="number"
+       class="form-control"
+       name="contact"
+       value="<?php echo $exports['contact']; ?>">
+</div>
+
+
+ <div class="form-group col-lg-3">
+                                <label for="credit" class="control-label">Cash/Bank</label>
+                                <div class="radio">
+                                    <label>
+                                    <!-- checked -->
+                                        <input class="ace" type="radio" name="rd" id="rd" value="1"/>
+                                        <span class="lbl"> Bank </span>
+                                    </label>
+                                    <label>
+                                        <input class="ace" type="radio" name="rd" id="rd" value="2" />
+                                        <span class="lbl"> Cash </span>
+                                    </label>
+                                    <label>
+                                        <input class="ace" type="radio" name="rd" id="rd" value="3"  />
+                                        <span class="lbl"> Credit </span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="form-group col-lg-3" id="banks" style='display:none'>
+                                <label for="bank" class="control-label">Bank Account</label>
+                                <select class="form-control" id="bank" name="bank" data-placeholder="Select">
+                                    <option value=""></option>
+                                    <?php 
+                                // Define the IDs of the banks you want to show
+                                $allowedBankIds = [6, 2]; // Replace 1 and 2 with your desired bank IDs
+                                
+                                foreach ($banks as $bk): 
+                                    if (in_array($bk['id'], $allowedBankIds)): ?>
+                                    <option value="<?php echo $bk['id']; ?>">
+                                        <?php echo $bk['account']; ?>
+                                    </option>
+                                    <?php 
+                                        endif;
+                                    endforeach; 
+                                    ?>
+                                </select>
+                            </div>
+                            <div class="form-group col-lg-3" id="journal" style='display:none'>
+                                <label for="jrnl_no" class="control-label">Journal No.</label>
+                                <input type="text" class="form-control" name="jrnl_no" id="jrnl_no" value=""placeholder="Journal No">
+                            </div>
+                            <div class="form-group col-lg-3" id="cash" style='display:none'>
+                                <label for="cash" class="control-label">Cash Account</label>
+                                <select class="form-control" id="cash" name="cash" data-placeholder="Select">
+                                    <option value=""></option>
+                                    <?php foreach ($cash as $ch):?>
+                                    <option value="<?php echo $ch['id'];?>">
+                                        <?php echo $ch['cash_account_name'];?>
+                                    </option>
+                                    <?php endforeach;?>
+                                </select>
+                            </div>
+                            <div class="form-group col-lg-3" id="client" style='display:none'>
+                                <label for="client" class="control-label">Party</label>
+                                <select class="form-control" id="client" name="client" data-placeholder="Select">
+                                    <option value=""></option>
+                                    <?php foreach ($parties as $pr):?>
+                                    <option value="<?php echo $pr['id'];?>">
+                                        <?php echo $pr['name'];?>
+                                    </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+</div>
+
+<hr>
+
+<!-- <button type="button"
+        class="btn btn-primary btn-sm"
+        id="addRow">
+
+<i class="fa fa-plus"></i> Add Row
+</button> -->
+
+<br><br>
+
+<table class="table table-bordered"
+       id="opening_details">
+
+<thead>
+
+<tr>
+<th>Particular</th>
+<th>Unit</th>
+<th>Rate</th>
+<th>GST %</th>
+<th>Total</th>
+<th>GST Charged</th>
+<th>Grand Total</th>
+<th>Action</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+
+<!-- SUBHEAD -->
+<td>
+
+<select name="subhead[]"
+        class="form-control">
+
+<option value=""></option>
+
+<?php foreach($sheads as $shead): ?>
+
+<option value="<?php echo $shead['id'];?>"
+<?php echo ($shead['id']==$exports['subhead'])?'selected':'';?>>
+
+<?php echo $shead['name'];?>
+
+</option>
+
+<?php endforeach; ?>
+
+</select>
+
+</td>
+
+<!-- QUANTITY -->
+<td>
+
+<input type="number"
+       step="any"
+       name="quantity[]"
+       class="form-control quantity"
+       value="<?php echo $exports['quantity']; ?>">
+
+</td>
+
+<!-- RATE -->
+<td>
+
+<select name="rate[]"
+        class="form-control rate">
+
+<option value="">Select Rate</option>
+
+<?php foreach($amount as $amounts): ?>
+
+<option value="<?php echo $amounts['amount'];?>"
+<?php echo ($amounts['amount']==$exports['rate'])?'selected':'';?>>
+
+<?php echo $amounts['amount'];?>
+
+</option>
+
+<?php endforeach; ?>
+
+</select>
+
+</td>
+
+<!-- GST -->
+<td>
+
+<select name="gst[]"
+        class="form-control gst">
+
+<option value="0">0 %</option>
+
+<?php foreach($gst as $gsts): ?>
+
+<option value="<?php echo $gsts['gst'];?>"
+<?php echo ($gsts['gst']==$gstValue)?'selected':'';?>>
+
+<?php echo $gsts['gst'];?> %
+
+</option>
+
+<?php endforeach; ?>
+
+</select>
+
+</td>
+
+<!-- TOTAL -->
+<td>
+
+<input type="text"
+       name="total[]"
+       class="form-control total"
+       value="<?php echo $exports['total']; ?>"
+       readonly>
+
+</td>
+
+<!-- GST CHARGED -->
+<td>
+
+<input type="text"
+       name="gstcharged[]"
+       class="form-control gstcharged"
+       value="<?php echo $gstchargedValue; ?>"
+       readonly>
+
+</td>
+
+<!-- GRAND TOTAL -->
+<td>
+
+<input type="text"
+       name="grandtotal[]"
+       class="form-control grandtotal"
+       value="<?php echo $grandtotalValue; ?>"
+       readonly>
+
+</td>
+
+<!-- DELETE -->
+<td>
+
+<button type="button"
+        class="btn btn-danger btn-xs delRow">
+
+<i class="fa fa-times"></i>
+
+</button>
+
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+<br>
+
+<button type="submit"
+        class="btn btn-success">
+
+<i class="fa fa-check"></i> Update
+
+</button>
+
+<button type="button"
+        class="btn btn-warning"
+        onclick="history.back();">
+
+Cancel
+
+</button>
+
+</div>
+</div>
+</div>
+</div>
+</div>
+
+</form>
+
+<script>
+
+$('#date').datepicker();
+$('#end').datepicker();
+   $('input[type=radio][name=rd]').change(function() {
+        if ($(this).val() == "1") {
+            $('#client').hide();
+            $('#cash').hide();
+            $('#journal').show();
+            $('#banks').show();
+        } else if ($(this).val() == "2") {
+            $('#banks').hide();
+            $('#client').hide();
+            $('#cash').show();
+            $('#journal').hide();
+        } else if ($(this).val() == "3") {
+            $('#client').show();
+            $('#banks').hide();
+            $('#cash').hide();
+            $('#journal').hide();
+        }else {
+            $('#client').hide();
+            $('#banks').hide();
+            $('#cash').hide();
+            $('#journal').hide();
+    }
+        $.post(
+            "<?php echo $this->url('export', array('action' => 'getbankAction')); ?>", {
+                id: $(this).val(),
+            },
+            function(data) {
+                console.log(data);
+                $("#bank").html(data.customer);
+                $("#bank").trigger('chosen:updated');
+            },
+            'json'
+        );
+    });
+
+
+// CALCULATE FUNCTION
+
+function calculateRow(row)
+{
+    let qty  = parseFloat($(row).find('.quantity').val()) || 0;
+    let rate = parseFloat($(row).find('.rate').val()) || 0;
+    let gst  = parseFloat($(row).find('.gst').val()) || 0;
+
+    let total      = qty * rate;
+    let gstAmount  = (total * gst) / 100;
+    let grandTotal = total + gstAmount;
+
+    $(row).find('.total').val(total.toFixed(2));
+    $(row).find('.gstcharged').val(gstAmount.toFixed(2));
+    $(row).find('.grandtotal').val(grandTotal.toFixed(2));
+}
+
+
+// AUTO CALCULATE
+
+$(document).on('keyup change','.quantity, .rate, .gst',function(){
+
+    let row = $(this).closest('tr');
+
+    calculateRow(row);
+
+});
+
+
+// INITIAL CALCULATE
+
+$(document).ready(function(){
+
+    $('#opening_details tbody tr').each(function(){
+
+        calculateRow(this);
+
+    });
+
+});
+
+
+// ADD ROW
+
+$("#addRow").click(function(){
+
+let newRow = `
+
+<tr>
+
+<td>
+
+<select name="subhead[]"
+        class="form-control">
+
+<option value=""></option>
+
+<?php foreach($sheads as $shead): ?>
+
+<option value="<?php echo $shead['id'];?>">
+
+<?php echo $shead['name'];?>
+
+</option>
+
+<?php endforeach; ?>
+
+</select>
+
+</td>
+
+<td>
+
+<input type="number"
+       step="any"
+       name="quantity[]"
+       class="form-control quantity">
+
+</td>
+
+<td>
+
+<select name="rate[]"
+        class="form-control rate">
+
+<option value="">Select Rate</option>
+
+<?php foreach($amount as $amounts): ?>
+
+<option value="<?php echo $amounts['amount'];?>">
+
+<?php echo $amounts['amount'];?>
+
+</option>
+
+<?php endforeach; ?>
+
+</select>
+
+</td>
+
+<td>
+
+<select name="gst[]"
+        class="form-control gst">
+
+<option value="0">0 %</option>
+
+<?php foreach($gst as $gsts): ?>
+
+<option value="<?php echo $gsts['gst'];?>">
+
+<?php echo $gsts['gst'];?> %
+
+</option>
+
+<?php endforeach; ?>
+
+</select>
+
+</td>
+
+<td>
+
+<input type="text"
+       name="total[]"
+       class="form-control total"
+       readonly>
+
+</td>
+
+<td>
+
+<input type="text"
+       name="gstcharged[]"
+       class="form-control gstcharged"
+       readonly>
+
+</td>
+
+<td>
+
+<input type="text"
+       name="grandtotal[]"
+       class="form-control grandtotal"
+       readonly>
+
+</td>
+
+<td>
+
+<button type="button"
+        class="btn btn-danger btn-xs delRow">
+
+<i class="fa fa-times"></i>
+
+</button>
+
+</td>
+
+</tr>
+
+`;
+
+$("#opening_details tbody").append(newRow);
+
+});
+
+
+// DELETE ROW
+
+$(document).on('click','.delRow',function(){
+
+$(this).closest('tr').remove();
+
+});
+
+</script>

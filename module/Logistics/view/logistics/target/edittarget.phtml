@@ -1,0 +1,227 @@
+<?php
+/**
+ * View -- of Purchase/PurchaseController/addporderAction
+ */
+  $this->headTitle($this->title);
+  foreach($target as $row);
+?>
+<div class="row">
+	<div class="col-lg-12">
+		<div class="widget widget-box">
+			<div class="widget-header">
+				<h5 class="widget-title lighter smaller">
+					<i class="fa fa-asterisk"></i>&nbsp;&nbsp;Edit Target
+				</h5>
+			</div><!-- end of widget-header -->
+			<div class="widget-body">
+				<div class="widget-main">
+					<form id="#form" method="post" action="<?php echo $this->url('target', array('action' => 'edittarget','id'=>$row['id'])); ?>"  enctype="multipart/form-data" >    
+						<div class="row">	
+							<div class="col-lg-3">    
+								<div class="form-group">
+									<label for="date" class="control-label">Year</label>
+									<select class="form-control" id="year" name="year" data-placeholder="Select">
+										<option value=""></option>
+										<?php 
+											for($year=date('Y');$year>=2023;$year--):
+										?>
+											<option value="<?php echo $year;?>" <?php echo ($year==$row['year'])?'selected':'';?>>
+												<?php echo $year;?> 
+											</option>
+										<?php endfor; ?>
+								</select>
+								</div>
+							</div>
+							<div class="form-group col-lg-3">
+                        <label class="control-label" for="note">Location</label>
+                        <select class="form-control chosen-widget" id="location" name="location" data-placeholder="Select" required >
+                        <option value=""></option>
+                        <?php 
+                            foreach ($regions as $region):
+                        ?>
+                            <optgroup label="<?php echo $region['region'];?>">
+                                    <?php  
+                                            // retrive locations under the above region ID
+                                            $locations = $locationObj->get(array('region'=>$region['id']));
+                                            foreach($userlocation as $user_loc);
+                                            foreach ($locations as $location):
+                                            $selected_act =($location['id']==$user_loc['admin_location'])?'selected':'';
+                                        ?>
+                                        <option value="<?php echo $location['id']; ?>"<?php echo ($location['id']==$row['location'])?'selected':'';?>> 
+                                        <?php echo $location['location']; ?>
+                                        </option>
+                                        <?php 
+                                            endforeach;
+                                        ?>
+                                </optgroup>
+                        <?php 
+                            endforeach;
+                        ?>
+                    </select>
+                </div>
+							<div class="col-lg-3"> 
+								<div class="form-group">
+									<label for="period" class="control-label">Period</label>
+									<select id="period" name="period" class="form-control" data-placeholder="Select" >
+										<option value=""></option>
+										<!-- <option value="">Quarterly</option>	
+										<option value="">Half Yearly</option>	
+										<option value="">Yearly</option>	 -->
+										<?php foreach ($this->target_period as $t_period): ?>
+											<option value="<?php echo $t_period['id'];?>" <?php echo ($t_period['id']==$row['period'])?'selected':'';?>>
+												<?php echo $t_period['period']; ?>
+											</option>
+										<?php endforeach; ?>								
+									</select> 
+								</div>
+							</div>
+							<!-- <div class="col-lg-3" id="subp"> 
+								<div class="form-group">
+									<label for="subperiod" class="control-label">Sub Period</label>
+									<select id="subperiod" name="subperiod" class="form-control" data-placeholder="Select">
+										<option value="0"></option>								
+									</select> 
+								</div>
+							</div> -->
+							<!-- <div class="col-lg-3"> 
+								<div class="form-group">
+									<label for="types" class="control-label">Type</label>
+									<select id="types" name="types" class="form-control" data-placeholder="Select" >
+										<option value=""></option>	
+										<?php foreach ($target_type as $types): ?>
+											<option value="<?php echo $types['id'];?>" <?php echo ($types['id']==$row['types'])?'selected':'';?>>
+												<?php echo $types['types']; ?>
+											</option>
+										<?php endforeach; ?>								
+									</select> 
+								</div>
+							</div> -->
+							<div class="form-group col-lg-3">
+							<label for="types" class="control-label">Type</i></label>
+							<select class="form-control" name="types" id="types" data-placeholder="Select"  >
+								<option value=""></option><?php
+									$selected = ($row['types']==0)?'selected':'';
+									$selected1 = ($row['types']==1)?'selected':'';?>
+									<option value="0"<?php echo $selected;?>> Revenue</option>
+									<option value="1"<?php echo $selected1;?>> Profit</option>
+							</select>						   
+						</div>
+							<div class="col-lg-3">
+								<div class="form-group">
+									<label for="target" class="control-label">Target</label>
+									<input type="text" class="form-control" name="target" id="target" placeholder="target" value="<?php echo $row['target'];?>"/> 
+								</div>
+							</div> 
+						</div>
+						<div class="space-12"></div>
+						<div class="row"> 	
+							<div class="col-lg-9"> 
+								<button type="submit" class="btn btn-success"><i class="fa fa-check"></i> Save </button>
+								<button type="button" class="btn btn-warning" onclick="javascript:history.back();" ><i class="fa fa-times"></i> Cancel </button> 					
+							</div>
+						</div>
+					</form>	
+				</div><!-- widget widget-main -->
+			</div>  <!-- widget widget-body -->   
+		</div> <!-- widget widget-box --> 
+	</div><!-- col-lg-12 -->
+</div><!-- row -->
+
+<script type="text/javascript">	 
+$(function() {
+	$('#tender_date').datepicker();
+	$("#type").trigger('chosen:updated');
+	$("#period").trigger('chosen:updated');
+	$('#type').on('change',function(){
+		if($(this).val()==3 ||$(this).val()==4 ){
+			$('#sub').show();
+			$.post(
+			"<?php echo $this->url('target', array('action' => 'getsubtype')); ?>",
+			{
+				id: $(this).val(),
+			},
+			function(data){
+				console.log(data);
+				$("#subtype").html(data.subtype);	
+				$("#subtype").trigger('chosen:updated');
+			},
+			'json'
+		);	
+		}
+		else{
+			$('#sub').hide();
+		}
+	});
+	$('#period').on('change',function(){
+		if($(this).val()==1 ||$(this).val()==2 ){
+			$('#subp').show();
+			$.post(
+			"<?php echo $this->url('target', array('action' => 'getsubperiod')); ?>",
+			{
+				id: $(this).val(),
+			},
+			function(data){
+				console.log(data);
+				$("#subperiod").html(data.subperiod);	
+				$("#subperiod").trigger('chosen:updated');
+			},
+			'json'
+		);	
+		}
+		else{
+			$('#subp').hide();
+		}
+	});
+	/*** Form Validation of PO ***/
+	const fv = FormValidation.formValidation(document.getElementById('#form'), {
+		fields: {
+			'year': {
+				validators: {
+					notEmpty: {
+						message: 'Please select Year'
+					}
+				}
+			},
+			'type': {
+				validators: {
+					notEmpty: {
+						message: 'Please select Type'
+					}
+				}
+			},
+			'period': {
+				validators: {
+					notEmpty: {
+						message: 'Please select Period'
+					}
+				}
+			},
+			
+			'target':{
+				validators:{
+					notEmpty:{
+						message:'Please provide Target',
+					},
+				},
+			},
+		},
+		plugins: {
+			trigger: new FormValidation.plugins.Trigger(),
+			bootstrap3: new FormValidation.plugins.Bootstrap3(),
+			submitButton: new FormValidation.plugins.SubmitButton(),
+			defaultSubmit: new FormValidation.plugins.DefaultSubmit(),
+		},
+	}).on('core.element.validated', function (e) {
+		if (e.valid) {
+			$('div#'+ e.field.replace('[]','') +'_chosen').removeClass('is-invalid');
+			$('div#'+ e.field.replace('[]','') +'_chosen').addClass('is-valid');
+		} else {
+			$('div#'+ e.field.replace('[]','') +'_chosen').removeClass('is-valid');
+			$('div#'+ e.field.replace('[]','') +'_chosen').addClass('is-invalid');
+		}
+	});
+	//$('#po_date').on('changeDate',function(){
+	//	$('form').formValidation('revalidateField', $(this).attr('id'));
+	//});
+});      
+</script>

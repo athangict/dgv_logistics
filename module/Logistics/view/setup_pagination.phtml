@@ -1,0 +1,185 @@
+<?php
+	/**
+	 * programmer@athang.com
+	 */
+?>
+<style>
+.pagination>li>span,.pager>li>span{
+	border-width:1px;
+	border-radius:0!important
+}
+
+.pagination>li>a,.pager>li>a{
+	border-width:1px;
+	border-color:#d4dfe3;
+	border-radius:0!important;
+	color:#2283c5;
+	background-color:#fafafa;
+	margin:0 -1px 0 0;
+	position:relative;
+	z-index:auto
+}
+
+.pagination>li>a:hover,.pager>li>a:hover{
+	color:#1c6ca2;
+	background-color:#eaeff2;
+	border-color:#c1d1d7;
+	z-index:1
+}
+
+.pagination>li>a:focus,.pager>li>a:focus{
+	background-color:#eaeef2
+}
+
+.pagination>li.disabled>a,.pager>li.disabled>a,.pagination>li.disabled>a:hover,.pager>li.disabled>a:hover{
+	background-color:#f9f9f9;
+	border-color:#d9d9d9;
+	z-index:auto
+}
+
+.pagination>li.active>a,.pagination>li.active>a:hover{
+	background-color:#6faed9;
+	border-color:#6faed9;
+	color:#fff;
+	text-shadow:0 -1px 0 rgba(0,0,0,.25);
+	z-index:2
+}
+
+.dataTables_info{
+	font-size:14px;
+	text-align:left;
+}
+
+.dataTables_paginate{
+	text-align:right
+}
+
+.dataTables_paginate .pagination{
+	margin:0 12px
+}
+
+</style>
+<div class="space-6"></div>
+<?php //echo $this->route;echo "/".$this->action;?>
+<?php if ($this->pageCount): ?>
+	<div class="row">
+	<div class="col-xs-6">
+		<div class="dataTables_info" id="dataTables_info" role="status" aria-live="polite">
+			<strong><?php echo $this->firstItemNumber; ?></strong> - <strong><?php echo $this->lastItemNumber; ?></strong>
+			of <strong><?php echo $this->totalItemCount; ?></strong>
+		</div>
+	</div>
+	<div class="col-xs-6">
+		<div class="dataTables_paginate paging_simple_numbers" id="dataTables_paginate">
+			<ul class="pagination">
+				<!-- Previous page link -->
+				<li class="paginate_button previous" aria-controls="dataTables" tabindex="0" id="dataTables_previous">
+				<?php if (isset($this->previous)): ?>
+					<a href="<?php echo $this->url($this->route, array('action'=>$this->action, 'page' => $this->previous,'id'=>$this->id)); ?>" title="Previous Page">Previous</a>
+				<?php else: ?>
+					<a class="disabled">Previous</a>
+				<?php endif; ?>
+				</li>
+				<!-- Numbered page links -->
+				<?php 
+					if($this->current < 5):
+						foreach ($this->pagesInRange as $page):
+							if($page <=5):
+								if ($page != $this->current): ?>
+									<li class="paginate_button " aria-controls="dataTables" tabindex="0">
+										<a href="<?php echo $this->url($this->route, array('action'=>$this->action,'page' => $page,'id'=>$this->id)); ?>" title="Page-<?php echo $page;?>">
+											<?php echo $page; ?>
+										</a> 
+									</li>
+						<?php 	else: ?>
+									<li class="paginate_button active" aria-controls="dataTables" tabindex="0">
+										<a href="#"><?php echo $page; ?></a>
+									</li>
+						<?php 	endif; 
+							endif;
+						endforeach;
+						if($this->pageCount > 5):
+						?>
+						<?php if($this->first+5 != $this->last):?>
+						<li class="paginate_button disabled" aria-controls="dataTables" tabindex="0" id="dataTables_ellipsis">
+						<a href="#">…</a></li>
+						<?php endif;?>
+						<li class="paginate_button " aria-controls="dataTables" tabindex="0">
+							<a href="<?php echo $this->url($this->route, array('action'=>$this->action,'page' => $this->last,'id'=>$this->id)); ?>" title="Page-<?php echo $page;?>">
+								<?php echo $this->last; ?>
+							</a> 
+						</li>
+				<?php 	endif;
+					elseif($this->current > $this->last-4):
+					?>
+						<li class="paginate_button " aria-controls="dataTables" tabindex="0">
+							<a href="<?php echo $this->url($this->route, array('action'=>$this->action,'page' => $this->first,'id'=>$this->id)); ?>" title="Page-<?php echo $page;?>">
+								<?php echo $this->first; ?>
+							</a> 
+						</li>
+						<?php if($this->last-5 != $this->first):?>
+						<li class="paginate_button disabled" aria-controls="dataTables" tabindex="0" id="dataTables_ellipsis">
+						<a href="#">…</a></li>
+						<?php endif;?>
+						<?php 
+						foreach ($this->pagesInRange as $page):
+							if($page > $this->last-5):
+								if ($page != $this->current): ?>
+									<li class="paginate_button " aria-controls="dataTables" tabindex="0">
+										<a href="<?php echo $this->url($this->route, array('action'=>$this->action,'page' => $page,'id'=>$this->id)); ?>" title="Page-<?php echo $page;?>">
+											<?php echo $page; ?>
+										</a> 
+									</li>
+						<?php 	else: ?>
+									<li class="paginate_button active" aria-controls="dataTables" tabindex="0">
+										<a href="#"><?php echo $page; ?></a>
+									</li>
+						<?php 	endif; 
+							endif;
+						endforeach;
+					else:?>
+					<li class="paginate_button " aria-controls="dataTables" tabindex="0">
+						<a href="<?php echo $this->url($this->route, array('action'=>$this->action,'page' => $this->first,'id'=>$this->id)); ?>" title="Page-<?php echo $page;?>">
+							<?php echo $this->first; ?>
+						</a> 
+					</li>
+					<li class="paginate_button disabled" aria-controls="dataTables" tabindex="0" id="dataTables_ellipsis">
+					<a href="#">…</a></li>
+					<li class="paginate_button " aria-controls="dataTables" tabindex="0">
+						<a href="<?php echo $this->url($this->route, array('action'=>$this->action,'page' => $this->current-1,'id'=>$this->id)); ?>" title="Page-<?php echo $page;?>">
+							<?php echo $this->current-1; ?>
+						</a> 
+					</li>
+					<li class="paginate_button active" aria-controls="dataTables" tabindex="0">
+						<a href="<?php echo $this->url($this->route, array('action'=>$this->action,'page' => $this->current,'id'=>$this->id)); ?>" title="Page-<?php echo $page;?>">
+							<?php echo $this->current; ?>
+						</a> 
+					</li>
+					<li class="paginate_button " aria-controls="dataTables" tabindex="0">
+						<a href="<?php echo $this->url($this->route, array('action'=>$this->action,'page' => $this->current+1,'id'=>$this->id)); ?>" title="Page-<?php echo $page;?>">
+							<?php echo $this->current+1; ?>
+						</a> 
+					</li>
+					<li class="paginate_button disabled" aria-controls="dataTables" tabindex="0" id="dataTables_ellipsis">
+					<a href="#">…</a></li>
+					<li class="paginate_button " aria-controls="dataTables" tabindex="0">
+						<a href="<?php echo $this->url($this->route, array('action'=>$this->action,'page' => $this->last,'id'=>$this->id)); ?>" title="Page-<?php echo $page;?>">
+							<?php echo $this->last; ?>
+						</a> 
+					</li>
+					<?php endif;?>
+				<!-- Next page link -->
+				<li class="paginate_button next" aria-controls="dataTables" tabindex="0" id="dataTables_next">
+				<?php if (isset($this->next)): ?>
+					<a href="<?php echo $this->url($this->route, array('action'=>$this->action,'page' => $this->next,'id'=>$this->id)); ?>" title="Next Page">Next</a>
+				<?php else: ?>
+					<a class="disabled">Next</a>
+				<?php endif; ?>
+				</li>
+			</ul>
+		</div>
+	</div>
+</div>
+	
+<?php endif; ?>
+

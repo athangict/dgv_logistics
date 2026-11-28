@@ -1,0 +1,408 @@
+<?php
+/**
+ * View -- of Hr/EmployeeController/addemployeeAction
+ */
+$this->headTitle($this->title);
+?>
+
+<div class="space-12"></div>
+<br>
+
+<form id="form" method="post" action="<?php echo $this->url('logic', array('action' => 'addlogdtl')); ?>"
+    enctype="multipart/form-data">
+    <!-- General Information Section -->
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="widget-box transparent">
+                <div class="widget-header widget-header-smaller">
+                    <h4 class="widget-title blue bolder smaller">Customer's General Information</h4>
+                </div>
+                <br><br>
+                <div class="widget-body">
+                    <div class="widget-main padding-24">
+                        <!-- Location and Customer Type -->
+                        <div class="row">
+                            <div class="form-group col-lg-3">
+                                <label class="control-label" for="note">Location<span style="color:red;">*</span></label>
+                                <select id="location" name="location" class="form-control" data-placeholder="Select"
+                                    required>
+                                    <option value=""></option>
+                                    <?php foreach ($regions as $region): ?>
+                                    <optgroup label="<?php echo $region['region'];?>">
+                                        <?php 
+                                            $locations = $locationObj->get(array('region'=>$region['id']));
+                                            foreach($userlocation as $user_loc);
+                                            foreach ($locations as $location):
+                                            $selected_act = ($location['id'] == $user_loc['admin_location']) ? 'selected' : '';
+                                        ?>
+                                        <option value="<?php echo $location['id']; ?>" <?php echo $selected_act;?>>
+                                            <?php echo $location['location']; ?>
+                                        </option>
+                                        <?php endforeach; ?>
+                                    </optgroup>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="form-group col-lg-3">
+                                <label for="natureoftransition" class="control-label">Type<span style="color:red;">*</span></label>
+                                <select class="form-control" id="natureoftransition" name="natureoftransition"
+                                    data-placeholder="Select" required>
+                                    <option value=""></option>
+                                    <?php foreach ($natureoftransition as $natureoftransitions): ?>
+                                    <option value="<?php echo $natureoftransitions['id'];?>">
+                                        <?php echo $natureoftransitions['natureoftransition'];?>
+                                    </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="form-group col-lg-3">
+                                <label for="customer_type" class="control-label">Customer Type<span style="color:red;">*</span></label>
+                                <select class="form-control" id="customer_type" name="customer_type"
+                                    data-placeholder="Select" required>
+                                    <option value=""></option>
+                                    <?php foreach ($customer as $customers): ?>
+                                    <option value="<?php echo $customers['id'];?>">
+                                        <?php echo $customers['customer_type'];?>
+                                    </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="form-group col-lg-3">
+                                <label for="customer_detail" class="control-label">Customer Name<span style="color:red;">*</span></label>
+                                <select class="form-control" id="customer_detail" name="customer_detail"
+                                    data-placeholder="Select" required>
+                                    <option value=""></option>
+                                    <?php foreach ($client as $clients): ?>
+                                    <option value="<?php echo $clients['id'];?>">
+                                        <?php echo $clients['customer_name'];?>
+                                    </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Customer Name and Country of Origin -->
+                        <div class="row">
+
+
+                            <div class="form-group col-lg-3">
+                                <label for="country_of_origin" class="control-label">Imported from(Country)<span style="color:red;">*</span></label>
+                                <select class="form-control" id="country_of_origin" name="country_of_origin"
+                                    data-placeholder="Select" required>
+                                    <option value=""></option>
+                                    <?php foreach ($countryo as $countrys): ?>
+                                    <option value="<?php echo $countrys['id'];?>">
+                                        <?php echo $countrys['country'];?>
+                                    </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="form-group col-lg-3">
+                            <label for="consignment_type" class="control-label">Consignments type<span style="color:red;">*</span></label>
+                                <select multiple="multiple" class="form-control" name="consignment_type[]" id="consignment_type" data-placeholder="Select" required>
+                                    <option value=""></option><?php 
+                                        foreach($consignment as $consignments):?>
+                                        <option value="<?php echo $consignments['id'];?>">
+                                            <?php echo $consignments['consignment'];?>
+                                        </option>
+                                    <?php endforeach;?>	
+                                </select>
+                            </div>  
+                            <div class="form-group col-lg-3">
+                                <label for="port" class="control-label">Entry/Exit Port<span style="color:red;">*</span></label>
+                                <select class="form-control" id="port" name="port" data-placeholder="Select" required>
+                                    <option value=""></option>
+                                    <?php foreach ($port as $ports): ?>
+                                    <option value="<?php echo $ports['id'];?>">
+                                        <?php echo $ports['port_of_entry'];?>
+                                    </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="form-group col-lg-3">
+                                <label for="load_type" class="control-label">Goods and Commodities<span style="color:red;">*</span></label>
+                                <select class="form-control" id="load_type" name="load_type" data-placeholder="Select"
+                                    required>
+                                    <option value=""></option>
+                                    <?php foreach ($load as $loads): ?>
+                                    <option value="<?php echo $loads['id'];?>">
+                                        <?php echo $loads['load_type'];?>
+                                    </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Consignment, Load Type, and Dzongkhag -->
+                        <div class="row">
+
+
+                            
+
+                            <div class="form-group col-lg-3">
+                                <label for="dzongkhag" class="control-label">Dzongkhag<span style="color:red;">*</span></label>
+                                <select class="form-control" id="dzongkhag" name="dzongkhag" data-placeholder="Select"
+                                    required>
+                                    <option value=""></option>
+                                    <?php foreach ($dz as $dzongkhag): ?>
+                                    <option value="<?php echo $dzongkhag['id'];?>">
+                                        <?php echo $dzongkhag['district'];?>
+                                    </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+
+                            <div class="form-group col-lg-3">
+                                <label for="service_charge" class="control-label">Services<span style="color:red;">*</span></label>
+                                <select multiple="multiple" class="form-control" id="service_charge"
+                                    name="service_charge[]" data-placeholder="Select">
+                                    <option value=""></option>
+                                    <?php foreach ($service_charge as $service_charges): ?>
+                                    <option value="<?php echo $service_charges['id'];?>">
+                                        <?php echo $service_charges['service_charge'];?>
+                                    </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="form-group col-lg-3">
+                                <label for="date" class="control-label">Select Date<span style="color:red;">*</span></label>
+                                <input type="date" class="form-control" name="date" id="date" placeholder="dd/mm/yyyy"
+                                >
+                            </div>
+                            <div class="form-group col-lg-3">
+                                <label for="transportation_type" class="control-label">Transportation Type<span style="color:red;">*</span></label>
+                                <select multiple="multiple" class="form-control" name="transportation_type[]"
+                                    id="transportation_type" data-placeholder="Select" required>
+                                    <option value=""></option>
+                                    <?php foreach ($trans as $transs): ?>
+                                    <option value="<?php echo $transs['id'];?>">
+                                        <?php echo $transs['transportation_type'];?>
+                                    </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                        </div>
+                        <!-- Transportation and Note -->
+                        <div class="row">
+
+
+                            <div class="col-lg-12">
+                                <label class="control-label" for="note">Note:</label>
+                                <textarea class="form-control" name="note" id="note"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Submit and Cancel Buttons -->
+    <div class="form-group col-lg-4">
+        <button type="submit" class="btn btn-success"><i class="fa fa-check"></i> Save</button>
+        <button type="button" class="btn btn-warning" onclick="javascript:history.back();"><i class="fa fa-times"></i>
+            Cancel</button>
+    </div>
+</form>
+
+<script>
+$(document).ready(function() {
+    //$('#prn_date').datepicker();
+    $('#customer_name').on('change', function() {
+        //alert($(this).val());
+        $.post(
+            "<?php echo $this->url('logic', array('action' => 'getaddress')); ?>", {
+                customer_name: $(this).val(),
+            },
+            function(data) {
+                console.log(data);
+                $("#address").html(data.supplier);
+                $("#address").trigger('chosen:updated');
+            },
+            'json'
+        );
+    });
+
+
+});
+
+
+
+$('select#dzongkhag').on('change', function() {
+    $.post(
+        "<?php echo $this->url('employee', array('action' => 'getgewog'));?>", {
+            dzoId: $(this).val(),
+        },
+        function(data) {
+            $('select#gewog').html(data.gewog);
+            $('select#gewog').trigger('chosen:updated');
+        },
+        'json'
+    );
+});
+$(this).find('select.tr-dzongkhagId').each(function() {
+    var id = $(this).closest('tr').attr('id');
+
+    $(this).bind('change', function() {
+        $.post(
+            "<?php echo $this->url('logic', array('action' => 'gethotel')); ?>", {
+                dzoId: $(this).val(),
+            },
+            function(data) {
+                console.log(data);
+                $('#hotelId' + '-' + id).html(data.hotel);
+                $('#hotelId' + '-' + id).trigger('chosen:updated');
+            }, 'json'
+        );
+
+    });
+});
+document.getElementById("date").addEventListener("change", function() {
+    const dateInput = this.value; // Get the selected date in 'yyyy-mm-dd' format
+    if (dateInput) {
+        const [year, month, day] = dateInput.split("-"); // Split into year, month, and day
+        const formattedDate = `${day}/${month}/${year}`; // Format to 'dd/mm/yyyy'
+        this.setAttribute("placeholder", formattedDate); // Update placeholder
+        console.log("Formatted Date:", formattedDate); // For debugging (optional)
+    }
+});
+$(document).ready(function() {
+    $('select#old_customer_details').on('change', function() {
+        $.post(
+            "<?php echo $this->url('employee', array('action' => 'gettpn')); ?>", {
+                nameId: $(this).val(),
+            },
+            function(data) {
+                $('select#tpn').html(data.tpn);
+                $('select#tpn').trigger('chosen:updated');
+            },
+            'json'
+        );
+
+    });
+});
+
+function toggleCustomerDetails(isOldCustomer) {
+    // Hide both customer details sections initially
+    document.getElementById('old_customer_details').style.display = 'none';
+    document.getElementById('customer_detail_details').style.display = 'none';
+
+    // Show the relevant section based on the selected radio button
+    if (isOldCustomer) {
+        document.getElementById('old_customer_details').style.display = 'block'; // Show dropdown for old customers
+        document.getElementById('customer_detail_details').style.display = 'none'; // Hide input for new customers
+    } else {
+        document.getElementById('old_customer_details').style.display = 'none'; // Hide dropdown for old customers
+        document.getElementById('customer_detail_details').style.display = 'block'; // Show input for new customers
+    }
+}
+
+// Trigger toggle function on page load to default show New Customer details
+window.onload = function() {
+    toggleCustomerDetails(false); // Default to New Customer
+};
+$(document).ready(function() {
+    const fv = FormValidation.formValidation(document.getElementById('form'), {
+        fields: {
+            // Fields from location till customer_detail
+            'location': {
+                validators: {
+                    notEmpty: {
+                        message: 'Please select a location.'
+                    }
+                }
+            },
+            'natureoftransition': {
+                validators: {
+                    notEmpty: {
+                        message: 'Please select a type.'
+                    }
+                }
+            },
+            'country_of_origin': {
+                validators: {
+                    notEmpty: {
+                        message: 'Please select a country of origin.'
+                    }
+                }
+            },
+            'customer_type': {
+                validators: {
+                    notEmpty: {
+                        message: 'Please select a customer type.'
+                    }
+                }
+            },
+            'customer_detail': {
+                validators: {
+                    notEmpty: {
+                        message: 'Please select a customer name.'
+                    }
+                }
+            },
+
+            // New fields added
+            'port': {
+                validators: {
+                    notEmpty: {
+                        message: 'Please select a port.'
+                    }
+                }
+            },
+            'load_type': {
+                validators: {
+                    notEmpty: {
+                        message: 'Please select goods and commodities.'
+                    }
+                }
+            },
+            'dzongkhag': {
+                validators: {
+                    notEmpty: {
+                        message: 'Please select a dzongkhag.'
+                    }
+                }
+            },
+
+            // Multi-select fields
+            'service_charge[]': {
+                validators: {
+                    notEmpty: {
+                        message: 'Please select at least one service charge.'
+                    }
+                }
+            },
+
+            'transportation_type[]': {
+                validators: {
+                    notEmpty: {
+                        message: 'Please select at least one transportation type.'
+                    }
+                }
+            },
+		   'consignment_type[]': {
+						validators: {
+							notEmpty: {
+								message: 'Please select at least one consignment type .'
+							}
+						}
+					},
+
+            'date': {
+                validators: {
+                    notEmpty: {
+                        message: 'Please select a date.'
+                    }
+                }
+            }
+        },
+        plugins: {
+            trigger: new FormValidation.plugins.Trigger(),
+            bootstrap3: new FormValidation.plugins.Bootstrap3(),
+            submitButton: new FormValidation.plugins.SubmitButton(),
+            defaultSubmit: new FormValidation.plugins.DefaultSubmit(),
+        },
+    });
+});
+
+</script>

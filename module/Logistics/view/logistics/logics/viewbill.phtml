@@ -1,0 +1,273 @@
+<?php
+// All variables now passed directly from controller — just set safe defaults
+$id            = isset($this->id)            ? $this->id            : 0;
+$bill_id       = isset($this->bill_id)       ? $this->bill_id       : 0;
+$date          = isset($this->date)          ? $this->date          : date('Y-m-d');
+$bill_no       = isset($this->bill_no)       ? $this->bill_no       : '0000';
+$client        = isset($this->client)        ? $this->client        : null;
+$location      = isset($this->location)      ? $this->location      : null;
+$quotation_no  = isset($this->quotation_no)  ? $this->quotation_no  : '';
+$bl            = isset($this->bl)            ? $this->bl            : '';
+$noc           = isset($this->noc)           ? $this->noc           : '';
+$status        = isset($this->status)        ? $this->status        : 0;
+$bdtls         = isset($this->bill_order)    ? $this->bill_order    : ['consignment_type' => ''];
+
+// No longer need bill_order foreach/extract block — remove it entirely
+
+$grandTotalWithoutGST = 0;
+$totalGST             = 0;
+$amountinWords        = "no amount available";
+
+function convertToWords($number)
+{
+    $formatter = new NumberFormatter("en", NumberFormatter::SPELLOUT);
+    return $formatter->format($number) . " only";
+}
+?>
+
+<style>
+    .mytable tr th,
+    .mytable tr td {
+        padding: 5px;
+        text-align: center;
+    }
+
+    table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 5px 0;
+    }
+
+    table th,
+    table td {
+        border: 1px solid #ddd;
+        padding: 8px;
+    }
+
+    table th {
+        background-color: #f2f2f2;
+        font-weight: bold;
+    }
+
+    .table-total-row {
+        border-top: 2px solid #ddd;
+        border-bottom: 2px solid #ddd;
+    }
+</style>
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="widget widget-box">
+
+            <form method="post" action="<?php echo $this->url('logic', array('action' => 'viewbill', 'id' => $this->_id)); ?>">
+                <div class="widget-header">
+                    <input type="hidden" name="bill" id="bill" value="<?php echo $bill_id; ?>" />
+                    <div class="widget-toolbar hidden-xs">
+                        <div class="btn-list">
+                            <span data-bs-toggle='tooltip' data-bs-placement='top' title='PDF Print'>
+                                <a class='btn btn-danger btn-xs' id="print">
+                                    <i class="ace-icon fa fa-file-pdf-o bigger-120"></i>
+                                </a>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+            <div class="widget-body" id="print-content">
+                <div id="report-print">
+
+                    <div class="widget-main padding-12">
+                        <hr style="border:1px solid #000;">
+
+                        <!-- Bill Header Info -->
+                        <div style="font-size:11px; line-height:18px;">
+                            <table width="100%" cellpadding="0" cellspacing="0" style="border:none; font-size:11px; line-height:18px;">
+                                <tr>
+                                    <td align="left" style="border:none; vertical-align:top;">
+                                        <strong>Bill No:</strong>
+                                        <?php
+                                        $prefix = ($location && $this->locationObj)
+                                            ? $this->locationObj->getColumn($location, 'prefix')
+                                            : '';
+                                        echo "DGL/INV/" . $prefix . "/" . date("Y", strtotime($date)) . "/" . $bill_no;
+                                        ?>
+                                        <br>
+                                        <strong>Ref No:</strong> <?php echo "DGL/QT/" . date("Y") . "/" . $quotation_no; ?><br>
+                                        <strong>BL No:</strong> <?php echo htmlspecialchars($bl); ?><br>
+                                        <strong>Number of Containers:</strong> <?php echo htmlspecialchars($noc); ?><br>
+                                        <strong>Containers:</strong>
+                                        <?php
+                                        if (!empty($bdtls['consignment_type'])) {
+                                            $cons_array = explode(',', $bdtls['consignment_type']);
+                                            foreach ($cons_array as $key => $val) {
+                                                echo ($val != 0 && $this->consObj)
+                                                    ? $this->consObj->getColumn($val, 'consignment')
+                                                    : '-';
+                                                if ($key < count($cons_array) - 1) echo ', ';
+                                            }
+                                        } else {
+                                            echo '-';
+                                        }
+                                        ?>
+                                    </td>
+                                    <td align="right" style="border:none; vertical-align:top;">
+                                        <strong>Date:</strong> <?php echo date('d/m/Y', strtotime($date)); ?>
+                                    </td>
+                                </tr>
+                            `
+                        </div>
+                    </div>
+
+                    <!-- Add Button -->
+                    <div class="col-lg-12">
+                        <div class="clearfix">
+                            <div class="btn-group pull-right">
+                                <?php if ($status != 4): ?>
+                                    <a class="btn btn-primary" href="<?php echo $this->url('logic', array('action' => 'addbilldtls', 'id' => $id)); ?>">
+                                        <i class="fa fa-plus"></i> Add
+                                    </a>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bill Table -->
+                    <div class="row">
+                        <div class="col-lg-12" style="padding: 1px 30px; margin: 0 auto; max-width: 100%; font-size: 12px;">
+                            <table>
+                                <thead>
+                                    <tr class="table-total-row">
+                                        <td colspan="7">
+                                            <b>To<br>
+                                                <?php echo ($this->partyObj && $client) ? $this->partyObj->getColumn($client, 'name') : ''; ?>
+                                            </b>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th style="width: 4%; text-align: center;">SN</th>
+                                        <th style="width: 23%; text-align: center;">Particular</th>
+                                        <th style="width: 35%; text-align: center;">Description</th>
+                                        <th style="width: 6%; text-align: center;">Qty</th>
+                                        <th style="width: 10%; text-align: center;">Rate (NU)</th>
+                                        <th style="width: 10%; text-align: center;">GST Charged (Nu)</th>
+                                        <th style="width: 12%; text-align: center;">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php
+                                    $sl = 1;
+                                    if (!empty($this->billdtl)) {
+                                        foreach ($this->billdtl as $rows):
+                                            $rows        = (array) $rows; // safe cast if object
+                                            $rowTotal    = $rows['rate'] * $rows['qty'];
+                                            $gst_amount  = isset($rows['gst_amount']) ? (float) $rows['gst_amount'] : 0;
+
+                                            $grandTotalWithoutGST += $rowTotal;
+                                            $totalGST             += $gst_amount;
+                                    ?>
+                                            <tr class="table-total-row">
+                                                <td style="width: 4%; text-align: center;"><?php echo $sl++; ?></td>
+                                                <td style="width: 23%; text-align: left;"><?php echo ($this->subhObj) ? $this->subhObj->getColumn($rows['subhead'], 'name') : $rows['subhead']; ?></td>
+                                                <td style="width: 35%; text-align: left; word-wrap: break-word;"><?php echo htmlspecialchars($rows['description']); ?></td>
+                                                <td style="width: 6%; text-align: center;"><?php echo $rows['qty']; ?></td>
+                                                <td style="width: 10%; text-align: right;"><?php echo number_format($rows['rate'], 2, '.', ','); ?></td>
+                                                <td style="width: 10%; text-align: right;"><?php echo number_format($gst_amount, 2, '.', ','); ?></td>
+                                                <td style="width: 12%; text-align: right;"><?php echo number_format($rowTotal, 2, '.', ','); ?></td>
+                                            </tr>
+                                        <?php
+                                        endforeach;
+
+                                        $grandTotalWithGST = $grandTotalWithoutGST + $totalGST;
+                                        $amountinWords     = convertToWords($grandTotalWithGST);
+                                        ?>
+
+                                        <!-- Subtotal -->
+                                        <tr class="table-total-row">
+                                            <th colspan="6" style="text-align:right;">Sub Total:</th>
+                                            <th style="width: 12%; text-align: right;"><?php echo number_format($grandTotalWithoutGST, 2, '.', ','); ?></th>
+                                        </tr>
+
+                                        <!-- GST Total -->
+                                        <tr class="table-total-row">
+                                            <th colspan="6" style="text-align:right;">Total GST:</th>
+                                            <th style="width: 12%; text-align: right;"><?php echo number_format($totalGST, 2, '.', ','); ?></th>
+                                        </tr>
+
+                                        <!-- Grand Total calculated from rows -->
+                                        <tr class="table-total-row">
+                                            <th colspan="6" style="text-align:right;">Grand Total with GST:</th>
+                                            <th style="width: 12%; text-align: right;"><?php echo number_format($grandTotalWithoutGST + $totalGST, 2, '.', ','); ?></th>
+                                        </tr>
+
+                                        <!-- Amount in Words -->
+                                        <tr class="table-total-row">
+                                            <th colspan="7" style="text-align:right; font-style:italic;">
+                                                Amount in words: Ngultrum <?php echo convertToWords($grandTotalWithoutGST + $totalGST); ?>
+                                            </th>
+                                        </tr>
+
+                                    <?php } else { ?>
+                                        <tr>
+                                            <td colspan="7" style="text-align:center;">No data available</td>
+                                        </tr>
+                                    <?php } ?>
+                                </tbody>
+                            </table>
+
+                            <br>
+                            <div style="text-align:center; line-height:1.2;">
+                                <strong>Email:</strong> info@dheyma.com &nbsp;
+                                <strong>Website:</strong> www.dheyma.com &nbsp;
+                                <strong>Contact:</strong> 77697769
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer: Account Details + Signature -->
+                    <div style="padding: 10px 25px; font-size:12px; line-height:18px; display:flex; justify-content:space-between; align-items:flex-end; border-top:2px solid #ddd; margin-top:10px;">
+                        <div>
+                            <strong>Account Name:</strong> Dheyma Global Logistics<br>
+                            <strong>Account Number(s):</strong><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;T-Bank: 730196000<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;BOB: 217942606<br>
+                            <strong>TPN#:</strong> DAC01275<br>
+                            <strong>GST No#:</strong> C10074800
+                        </div>
+                        <div style="text-align:right;">
+                            <img src="<?php echo $this->basePath(); ?>/images/signature.png" style="height:70px;"><br>
+                            <span style="font-size:11px;">Signature and Seal of Authorized Signatory</span>
+                        </div>
+                    </div>
+
+                    <!-- Commit / Edit Buttons -->
+                    <div class="col-lg-12" style="text-align:right; margin-top:10px;">
+                        <?php if ($status != 4): ?>
+                            <a href="<?php echo $this->url('logic', array('action' => 'commits', 'id' => $id)); ?>"
+                                class="btn btn-danger"
+                                onclick="return confirm('Are you sure you want to commit?\nYou cannot edit/change after committing.');">
+                                <i class="fa fa-thumbs-o-up"></i> Commit
+                            </a>
+                            <a href="<?php echo $this->url('logic', array('action' => 'editbilldtl', 'id' => $id)); ?>"
+                                class="btn btn-info">
+                                <i class="fa fa-pencil-square-o"></i> Edit
+                            </a>
+                        <?php endif; ?>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function() {
+        $('#print').gentcpdf({
+            content: '#print-content',
+            src: "<?php echo $this->url('print', ['action' => 'index']); ?>",
+            orentation: "P",
+            size: 'A4',
+        });
+    });
+</script>

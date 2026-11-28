@@ -1,0 +1,88 @@
+<?php 
+/**
+ * View -- of Assessment/AssessmentController/addassessmentAction
+ */
+$this->headTitle($this->title);
+?>
+
+<form id="form" method="post" action="<?php echo $this->url('q', array('action' => 'addinfrastructure')); ?>" enctype="multipart/form-data">                  
+
+    <div class="modal-header">
+        <h4 class="modal-title"><i class="icon ti ti-edit"></i> Excavator</h4>
+    </div>
+
+    <div class="modal-body">
+        <input type="hidden" name="application_id" id="application_id" value="<?php echo $application_id;?>" /> 
+
+        <div class="row">
+        <div class="mb-3 col-lg-6">
+            <label class="form-label" for="driver_name">Operator</label>
+            <select id="driver_name" name="driver_name" class="form-control" data-placeholder="Select" required>
+                <option value="" disabled selected>Select</option>
+                <?php foreach ($employees as $employee): ?>
+                    <option value="<?php echo ($employee['emp_id']); ?>">
+                        <?php echo ($employee['full_name']); ?>
+                    </option>
+                <?php endforeach; ?>								 
+            </select> 
+        </div>
+
+            <div class="mb-3 col-lg-6">
+                <label class="form-label" for="vehicle_no">Vehicle No</label>
+                <input class="form-control" type="text" name="vehicle_no" id="vehicle_no" placeholder="Enter vehicle_no" required>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="mb-3 col-lg-6">
+                <label class="form-label" for="start_meter">Start Meter</label>
+                <input class="form-control" type="text" name="start_meter" id="start_meter" placeholder="Enter start meter" required>
+             </div>
+
+            <div class="mb-3 col-lg-6">
+                <label class="form-label" for="hsd_issued">HSD Issued</label>
+                <input class="form-control" type="text" name="hsd_issued" id="hsd_issued" placeholder="Enter HSD issued" required>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-success"><i class="fa fa-check"></i> Save </button>
+        <button type="button" class="btn btn-warning" data-dismiss="modal" ><i class="fa fa-times"></i> Cancel </button> 
+    </div>
+</form>
+
+<script type="text/javascript">
+$(document).ready(function() {
+
+    // $('select#operator').on('change',function(){
+	// 		$.post(
+	// 			"<?php //echo $this->url('q', array('action' => 'getvehicleno'));?>",
+	// 			{
+	// 				vehiclenoId: $(this).val(),
+	// 			},
+	// 			function(data){
+	// 				$('select#vehicle_no').html(data.vehicle_no);
+	// 				$('select#vehicle_no').trigger('chosen:updated');
+	// 			},
+	// 			'json'
+	// 		);
+	// 	});
+const fv = FormValidation.formValidation(document.getElementById('form'), {
+    fields: {
+       
+        
+    },
+    plugins: {
+        trigger: new FormValidation.plugins.Trigger(),
+        bootstrap5: new FormValidation.plugins.Bootstrap5({
+            rowSelector: '.mb-3',
+        }),
+        submitButton: new FormValidation.plugins.SubmitButton(),
+        defaultSubmit: new FormValidation.plugins.DefaultSubmit(),
+    },
+});
+
+});
+
+</script>

@@ -1,0 +1,588 @@
+<?php
+/**
+ * View -- of Purchase/VehicleController addrepairAction
+ */
+  $this->headTitle($this->title);
+?>
+<div class="row">
+	<div class="col-lg-12">
+		<div class="widget widget-box">
+			<div class="widget-header">
+				<h5 class="widget-title lighter smaller">
+					<i class="fa fa-asterisk"></i>&nbsp;&nbsp;New Transport Record
+				</h5>
+			</div><!-- end of widget-header -->
+			<div class="widget-body">
+				<div class="widget-main">
+					<form id="#form" method="post" action="<?php echo $this->url('vehicle', array('action' => 'addvehiclerecord')); ?>"  enctype="multipart/form-data" >    
+						<div class="row widget-box transparent">
+							<div class="widget-header widget-header-smaller">
+								<h5 class="widget-title blue bolder smaller"> General </h5>
+							</div>
+							<div class="row col-lg-12">
+								<div class="col-lg-3">
+									<div class="form-group">
+										<label for="license_plate" class="control-label">License Plate</label>
+										<input type="text" class="form-control" name="license_plate" id="license_plate" placeholder="License Plate" > 
+									</div>
+								</div>
+								<div class="form-group col-lg-3">
+									<label class="control-label" for="region">Region</label>
+									<select class="form-control" name="region" id="region" data-placeholder="select" >
+										<option value=""></option>
+											<?php  
+												$regions = $regionObj->getAll();
+												foreach ($regions as $region):
+													$selected_r = ($region['id']==$data['region'])?"selected":"";
+											?>
+												<option value="<?php echo $region['id']; ?>" <?php echo $selected_r;?>>
+													<?php echo $region['region']; ?>
+												</option>
+										<?php endforeach;  ?>									
+									</select>
+								</div>
+								<div class="form-group col-lg-3">			
+									<label for="location" class="control-label"> Location </label>
+									<select id="location" name="location" class="form-control" data-placeholder="Select" required>
+										<option value=""></option>
+										<?php foreach ($regions = $this->regionObj->getAll() as $region): ?>
+										<optgroup label="<?php echo $region['region'];?>">
+											<?php
+												$locations = $locationObj->get(array('region'=>$region['id']));
+												foreach ($locations as $location):
+												$selected_loc = ($location['id'] == $location_id)?"selected":"";
+											?>
+											 <option value="<?php echo $location['id']; ?>" <?php echo $selected_loc;?>>
+												<?php echo $location['location']; ?>
+											 </option>
+											<?php endforeach;?>
+										</optgroup>
+										<?php endforeach;?>									
+									</select> 
+								</div>
+								<div class="form-group col-lg-3">
+									<label for="class" class="control-label"> Class </label>
+									<select id="class" name="class" class="form-control" data-placeholder="Select class" required>
+										<option value=""></option>
+										<?php
+											foreach ($this->classesObj->getAll() as $rowset):
+										?>
+										 <option value="<?php echo $rowset['id']; ?>">
+											<?php echo $rowset['transport_class']; ?>
+										 </option>
+										<?php endforeach;?>								
+									</select> 
+								</div>							
+							</div>
+							<div class="row col-lg-12">
+							    <div class="form-vehicle_code col-lg-3">
+									<label for="vehicle_code" class="control-label">Vehicle Code</label>
+									<select id="vehicle_code" name="vehicle_code" class="form-control" data-placeholder="Select" required>
+										<option value=""></option>
+										<?php
+											foreach ($rowsets as $rowset):
+										?>
+										 <option value="<?php echo $rowset['id']; ?>">
+											<?php echo $rowset['code']; ?>
+										 </option>
+										<?php endforeach;?>								
+									</select> 
+								</div>
+							    <div class="col-lg-2">    
+									<div class="form-group">
+										<label for="registered_date" class="control-label">Registered Date</label>
+										<div class="date input-group" id="registered_date" data-date="<?php echo date('Y-m-d');?>" data-date-format="yyyy-mm-dd" >
+											<input class="form-control span2" name="registered_date" id="registered_date" type="text" value="<?php echo date('Y-m-d');?>" placeholder="Work Order Date" readonly required>
+											<span class="input-group-addon add-on"><i class="fa fa-calendar"></i></span>
+										</div>
+									</div>
+								</div>
+							    <div class="col-lg-2">    
+									<div class="form-group">
+										<label for="acquisition_date" class="control-label">Acquisition Date</label>
+										<div class="date input-group" id="acquisition_date" data-date="<?php echo date('Y-m-d');?>" data-date-format="yyyy-mm-dd" >
+											<input class="form-control span2" name="acquisition_date" id="acquisition_date" type="text" value="<?php echo date('Y-m-d');?>" placeholder="Work Order Date" readonly required>
+											<span class="input-group-addon add-on"><i class="fa fa-calendar"></i></span>
+										</div>
+									</div>
+								</div>
+								<div class="col-lg-2">
+									<div class="form-group">
+										<label for="make" class="control-label"> Make </label>
+										<select class="form-control" name="make" id="make" data-placeholder="Select" > 
+											<option value=""></option>
+											<?php foreach($this->makeObj->getAll() as $make):?>
+												<option value="<?php echo $make['id'];?>">
+													<?php echo $make['make'];?>
+												</option>
+											<?php endforeach;?>
+										</select>
+									</div>
+								</div>
+								<div class="col-lg-3">
+									<div class="form-group">
+										<label for="model" class="control-label">Model</label>
+										<input type="text" class="form-control" name="model" id="model" placeholder="model" > 
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="row widget-box transparent">
+							<div class="widget-header widget-header-smaller">
+								<h5 class="widget-title blue bolder smaller">Transport Detials </h5>
+							</div> 
+							<div class="row col-lg-12">
+								<div class="col-lg-3">
+									<div class="form-group">
+										<label for="engine_no" class="control-label">Engine no</label>
+										<input type="text" class="form-control" name="engine_no" id="engine_no" placeholder="engine no." > 
+									</div>
+								</div>
+								<div class="col-lg-3">
+									<div class="form-group">
+										<label for="chasis_no" class="control-label">Chasis no</label>
+										<input type="text" class="form-control" name="chasis_no" id="chasis_no" placeholder="chasis no" > 
+									</div>
+								</div>
+								<div class="col-lg-3">
+									<div class="form-group">
+										<label for="odometer_value" class="control-label">Odometer Value</label>
+										<input type="text" class="form-control" name="odometer_value" id="odometer_value" placeholder="odometer value" > 
+									</div>
+								</div>
+								<div class="col-lg-3">
+									<div class="form-group">
+										<label for="fuel_type" class="control-label">Fuel Type</label>
+										<select class="form-control" name="fuel_type" id="fuel_type" data-placeholder="Select" > 
+											<option value=""></option>
+											<?php foreach($this->fuelObj->getAll() as $fuel):?>
+												<option value="<?php echo $fuel['id'];?>">
+													<?php echo $fuel['fuel'];?>
+												</option>
+											<?php endforeach;?>
+										</select>
+									</div>
+								</div>							
+							</div>
+							<div class="row col-lg-12">
+							    <div class="col-lg-3">
+									<div class="form-group">
+										<label for="tank_capacity" class="control-label">Tank Capacity</label>
+										<input type="text" class="form-control" name="tank_capacity" id="tank_capacity" placeholder="tank capacity" > 
+									</div>
+								</div>
+								<div class="col-lg-3">
+									<div class="form-group">
+										<label for="color" class="control-label">Color</label>
+										<input type="text" class="form-control" name="color" id="color" placeholder="color no" > 
+									</div>
+								</div>	
+								<div class="col-lg-3">
+									<div class="form-group">
+										<label for="no_of_wheels" class="control-label">No of Wheels</label>
+										<input type="text" class="form-control" name="no_of_wheels" id="no_of_wheels" placeholder="no of wheels" > 
+									</div>
+								</div>
+								<div class="col-lg-3">
+									<div class="form-group">
+										<label for="rim_size" class="control-label">Rim Size</label>
+										<input type="text" class="form-control" name="rim_size" id="rim_size" placeholder="rim_size" > 
+									</div>
+								</div>
+							</div>
+                        </div>
+                        <div class="row widget-box transparent">
+							<div class="widget-header widget-header-smaller">
+								<h5 class="widget-title blue bolder smaller"> Source of Funding </h5>
+							</div> 						
+                            <div class="row col-lg-12">
+								<div class="col-lg-3">
+									<div class="form-group">
+										<label for="source_of_fund" class="control-label">Source of Fund</label>
+										<input type="text" class="form-control" name="source_of_fund" id="source_of_fund" placeholder="source of fund" > 
+									</div>
+								</div>
+								<div class="col-lg-3">
+									<div class="form-group">
+										<label for="naked_vehicle_value" class="control-label">Naked Vehicle Value</label>
+										<input type="text" class="form-control" name="naked_vehicle_value" id="naked_vehicle_value" placeholder="naked vehicle value" > 
+									</div>
+								</div>
+								<div class="col-lg-3">
+									<div class="form-group">
+										<label for="final_vehicle_value" class="control-label">Final Vehicle Value</label>
+										<input type="text" class="form-control" name="final_vehicle_value" id="final_vehicle_value" placeholder="final vehicle value" > 
+									</div>
+								</div>													
+							</div>													
+						</div>
+                        <div class="row widget-box transparent">
+							<div class="widget-header widget-header-smaller">
+								<h5 class="widget-title blue bolder smaller">Insurance Details</h5>
+							</div> 		
+                            <div class="row col-lg-12">
+								<div class="col-lg-3">
+									<div class="form-group">
+										<label for="insurance_company" class="control-label">Insurance Company</label>
+										<input type="text" class="form-control" name="insurance_company" id="insurance_company" placeholder="insurance company" > 
+									</div>
+								</div>							
+								<div class="col-lg-3">
+									<div class="form-group">
+										<label for="policy_no" class="control-label">Policy no</label>
+										<input type="text" class="form-control" name="policy_no" id="policy_no" placeholder="policy no" > 
+									</div>
+								</div>
+								<div class="col-lg-3">
+									<div class="form-group">
+										<label for="sum_assured" class="control-label">Sum Assured</label>
+										<input type="text" class="form-control" name="sum_assured" id="sum_assured" placeholder="sum assured" > 
+									</div>
+								</div>
+							</div>	
+						</div>
+						<div class="row widget-box transparent">
+							<div class="widget-header widget-header-smaller">
+								<h5 class="widget-title blue bolder smaller">Refuelling Details</h5>
+							</div>
+							<div class="row col-lg-12">
+								<div class="col-lg-3">
+									<div class="form-group">
+										<label for="fuel_supplier" class="control-label">Fuel Supplier</label>
+										<input type="text" class="form-control" name="fuel_supplier" id="fuel_supplier" placeholder="fuel supplier" > 
+									</div>
+								</div>
+								<div class="col-lg-3">
+									<div class="form-group">
+										<label for="supplier_book_no" class="control-label">Supplier Book No.</label>
+										<input type="text" class="form-control" name="supplier_book_no" id="supplier_book_no" placeholder="supplier book no" > 
+									</div>
+								</div>
+								<div class="col-lg-3">
+									<div class="form-group">
+										<label for="advance_ceiling" class="control-label">Advance Ceiling</label>
+										<input type="text" class="form-control" name="advance_ceiling" id="advance_ceiling" placeholder="advance ceiling" > 
+									</div>
+								</div>	
+                                <div class="col-lg-3">
+									<div class="form-group">
+										<label for="vehicle_status" class="control-label">Transport Status </label>
+										<div class="radio">
+											<label>
+												<input class="ace" type="radio" name="vehicle_status" id="vehicle_status" value="1" checked />
+												<span class="lbl"> Running </span>
+											</label>
+											<label>
+												<input class="ace" type="radio" name="vehicle_status" id="vehicle_status" value="0"  />
+												<span class="lbl"> Off Road </span>
+											</label>
+										</div>
+									</div>
+								</div>								
+							</div>
+                            <div class ="row col-lg-12" >
+								<div class="col-lg-3">
+									<div class="form-group">
+										<label for="remarks" class="control-label">Remarks</label>
+										<input type="text" class="form-control" name="remarks" id="remarks" placeholder="remarks" > 
+									</div>
+								</div>	
+							</div>							
+                        </div>							
+						<div class="row widget-box transparent">
+							<div class="widget-header widget-header-smaller">
+								<h5 class="widget-title blue bolder smaller">Transport Details</h5>
+							</div>
+							<div class ="row col-lg-12" >
+								<div class="col-lg-3">
+									<div class="form-group">
+										<label for="date_of_handing" class="control-label">Date of handling </label>
+										<div class="date input-group" id="date_of_handing" data-date="<?php echo date('Y-m-d');?>" data-date-format="yyyy-mm-dd" >
+											<input class="form-control span2" name="date_of_handing" id="date_of_handing" type="text" value="<?php echo date('Y-m-d');?>" placeholder="date of handing" readonly required>
+											<span class="input-group-addon add-on"><i class="fa fa-calendar"></i></span>
+										</div>
+									</div>
+								</div>
+								<div class="col-lg-3">
+									<div class="form-group">
+										<label for="pool_designated" class="control-label">Pool Designation</label>
+										<select id="pool_designated" name="pool_designated" class="form-control" data-placeholder="Select" required>
+											<option value=""></option>
+										<?php foreach($this->pooldtnObj->getAll() as $pooldtn):?>
+											<option value="<?php echo $pooldtn['id'];?>">
+												<?php echo $pooldtn['code'];?>
+											</option>
+										<?php endforeach;?>					
+										</select>
+									</div>
+								</div>	
+								<div class="col-lg-3">
+									<div class="form-group">
+										<label for="driver" class="control-label"> Employee </label>
+										<select class="form-control" name="employee" id="employee" data-placeholder="Select employee" > 
+											<option value=""></option>
+											<?php foreach($employees as $emp):?>
+												<option value="<?php echo $emp['id'];?>">
+													<?php echo $emp['full_name'];?>
+												</option>
+											<?php endforeach;?>
+										</select>
+									</div>
+								</div>							
+								<div class="row col-lg-3">
+									<div class="form-group">
+										<label for="driver" class="control-label"> Driver </label>
+										<select class="form-control" name="driver" id="driver" data-placeholder="Select driver" > 
+											<option value=""></option>
+											<?php foreach($employee_drivers as $emp):?>
+												<option value="<?php echo $emp['id'];?>">
+													<?php echo $emp['full_name'];?>
+												</option>
+											<?php endforeach;?>
+										</select>
+									</div>
+								</div>
+							</div>
+							<div class ="row col-lg-12" >
+								<div class="col-lg-3">
+									<div class="form-group">
+										<label for="remarks" class="control-label">Remarks</label>
+										<input type="text" class="form-control" name="remarks" id="remarks" placeholder="remarks" > 
+									</div>
+								</div>	
+							</div>	
+                            <div class = "row col-lg-12">							
+								<div class="col-lg-3">					
+									<div class="form-group">
+										<button type="submit" class="btn btn-success"><i class="fa fa-check"></i> Save </button>
+										<button type="button" class="btn btn-warning" onclick="javascript:history.back();"><i class="fa fa-times"></i> Cancel </button>    
+									</div>
+								</div> 							
+							</div> 							
+						</div>										
+					</form>	
+				</div><!-- widget widget-main -->
+			</div>  <!-- widget widget-body -->   
+		</div> <!-- widget widget-box --> 
+	</div><!-- col-lg-12 -->
+</div><!-- row -->
+
+<script type="text/javascript">	 
+	$(function(){ 
+        $('#registered_date').datepicker();
+		$('#acquisition_date').datepicker();
+		$('#date_of_handing').datepicker();
+		
+		// $('#registered_date').on('changeDate',function(){
+		// 	$('form').formValidation('revalidateField', $(this).attr('id'));
+		// });
+		// $('#acquisition_date').on('changeDate',function(){
+		// 	$('form').formValidation('revalidateField', $(this).attr('id'));
+		// });
+		// $('#date_of_handing').on('changeDate',function(){
+		// 	$('form').formValidation('revalidateField', $(this).attr('id'));
+		// });
+    
+			// const fv = FormValidation.formValidation(document.getElementById('#form'), {
+			// 	fields: {
+			// 		license_plate: {
+			// 			validators: {
+			// 				notEmpty: {
+			// 					message: 'Please provide license plate.'
+			// 				},
+			// 			}
+			// 		},
+			// 		vehicle_code: {
+			// 			validators: {
+			// 				notEmpty: {
+			// 					message: 'select vehicle_code.'
+			// 				},
+			// 			}
+			// 		},
+			// 		registered_date: {
+			// 			validators: {
+			// 				notEmpty: {
+			// 					message: 'Please select registered date.'
+			// 				}
+			// 			}
+			// 		},
+			// 		acquisition_date: {
+			// 			validators: {
+			// 				notEmpty: {
+			// 					message: 'Please select acquisition date.'
+			// 				}
+			// 			}
+			// 		},
+			// 		make: {
+			// 			validators: {
+			// 				notEmpty: {
+			// 					message: 'Please selevt make.'
+			// 				}
+			// 			}
+			// 		},
+			// 		model: {
+			// 			validators: {
+			// 				notEmpty: {
+			// 					message: 'Please provide model.'
+			// 				}
+			// 			}
+			// 		},
+			// 		source_of_fund: {
+			// 			validators: {
+			// 				notEmpty: {
+			// 					message: 'Please provide source of fund.'
+			// 				}
+			// 			}
+			// 		},
+			// 		naked_vehicle_value: {
+			// 			validators: {
+			// 				notEmpty: {
+			// 					message: 'Please provide naked vehicle value.'
+			// 				}
+			// 			}
+			// 		},
+			// 		final_vehicle_value: {
+			// 			validators: {
+			// 				notEmpty: {
+			// 					message: 'Please provide final vehicle value'
+			// 				}
+			// 			}
+			// 		},
+			// 		engine_no: {
+			// 			validators: {
+			// 				notEmpty: {
+			// 					message: 'Please enter engine no.'
+			// 				}
+			// 			}
+			// 		},
+			// 		chasis_no: {
+			// 			validators: {
+			// 				notEmpty: {
+			// 					message: 'Please enter chasis no.'
+			// 				}
+			// 			}
+			// 		},
+			// 		odometer_value: {
+			// 			validators: {
+			// 				notEmpty: {
+			// 					message: 'Please enter odometer value.'
+			// 				}
+			// 			}
+			// 		},
+			// 		fuel_type: {
+			// 			validators: {
+			// 				notEmpty: {
+			// 					message: 'Please select fuel type.'
+			// 				}
+			// 			}
+			// 		},
+			// 		tank_capacity: {
+			// 			validators: {
+			// 				notEmpty: {
+			// 					message: 'Please provide tank capacity.'
+			// 				}
+			// 			}
+			// 		},
+			// 		color: {
+			// 			validators: {
+			// 				notEmpty: {
+			// 					message: 'Please provide color.'
+			// 				}
+			// 			}
+			// 		},
+			// 		no_of_wheels: {
+			// 			validators: {
+			// 				notEmpty: {
+			// 					message: 'Please provide no of wheels.'
+			// 				}
+			// 			}
+			// 		},
+			// 		rim_size: {
+			// 			validators: {
+			// 				notEmpty: {
+			// 					message: 'Please select rim size.'
+			// 				}
+			// 			}
+			// 		},
+			// 		insurance_company: {
+			// 			validators: {
+			// 				notEmpty: {
+			// 					message: 'Please select insurance company.'
+			// 				}
+			// 			}
+			// 		},
+			// 		policy_no: {
+			// 			validators: {
+			// 				notEmpty: {
+			// 					message: 'Please select policy no.'
+			// 				}
+			// 			}
+			// 		},
+			// 		sum_assured: {
+			// 			validators: {
+			// 				notEmpty: {
+			// 					message: 'Please enter sum assured.'
+			// 				}
+			// 			}
+			// 		},
+			// 		fuel_supplier: {
+			// 			validators: {
+			// 				notEmpty: {
+			// 					message: 'Please provide fuel supplier.'
+			// 				}
+			// 			}
+			// 		},
+			// 		supplier_book_no: {
+			// 			validators: {
+			// 				notEmpty: {
+			// 					message: 'Please provide supplier book no.'
+			// 				}
+			// 			}
+			// 		},
+			// 		advance_ceiling: {
+			// 			validators: {
+			// 				notEmpty: {
+			// 					message: 'Please enter advance ceiling.'
+			// 				}
+			// 			}
+			// 		},
+			// 		pool_designated: {
+			// 			validators: {
+			// 				notEmpty: {
+			// 					message: 'Please enter pool designated.'
+			// 				}
+			// 			}
+			// 		},
+			// 		location: {
+			// 			validators: {
+			// 				notEmpty: {
+			// 					message: 'Please select location.'
+			// 				}
+			// 			}
+			// 		},
+			// 		driver: {
+			// 			validators: {
+			// 				notEmpty: {
+			// 					message: 'Please select driver.'
+			// 				}
+			// 			}
+			// 		},
+			// 	},
+			// 	plugins: {
+			// 		trigger: new FormValidation.plugins.Trigger(),
+			// 		bootstrap3: new FormValidation.plugins.Bootstrap3(),
+			// 		submitButton: new FormValidation.plugins.SubmitButton(),
+			// 		defaultSubmit: new FormValidation.plugins.DefaultSubmit(),
+			// 	},
+			// }).on('core.element.validated', function (e) {
+			// 	if (e.valid) {
+			// 		$('div#'+ e.field.replace('[]','') +'_chosen').removeClass('is-invalid');
+			// 		$('div#'+ e.field.replace('[]','') +'_chosen').addClass('is-valid');
+			// 	} else {
+			// 		$('div#'+ e.field.replace('[]','') +'_chosen').removeClass('is-valid');
+			// 		$('div#'+ e.field.replace('[]','') +'_chosen').addClass('is-invalid');
+			// 	}
+			// });
+		
+	});    
+</script>

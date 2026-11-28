@@ -1,0 +1,218 @@
+<?php
+/**
+ * View -- of Hr/EmployeeController/indexAction
+ */
+$this->headTitle($this->title);
+?>
+
+
+<?php $minYear = date('Y', strtotime($minYear)); ?>
+
+<div class="card">
+    <div class="card-header">
+        <div class="btn-group pull-right">
+            <?php echo $this->button(2);?>
+        </div>
+        <form method="post" action="<?php echo $this->url('logic',array('action'=>'quotationform')); ?>" enctype="multipart/form-data">
+            <div class="form-group col-lg-2">
+                <label for="year">Year</label>
+                <select class="form-control" id="year" name="year" onchange='this.form.submit()'>
+                    <option value=""></option> 
+                    <?php for ($year = date('Y'); $year >= $minYear; $year--): ?>
+                    <option value="<?php echo $year; ?>" <?php echo ($year == $data['year']) ? "selected" : ""; ?>>
+                        <?php echo $year; ?>
+                    </option>
+                    <?php endfor; ?>
+                </select>
+            </div>
+            <div class="form-group col-lg-2">
+                <label for="month">Month</label>
+                <select class="form-control" id="month" name="month" onchange='this.form.submit()'>
+                    <option value="-1" <?php echo ($data['month'] == '-1') ? 'selected' : ''; ?>>All</option>
+                    <?php for ($month = 1; $month <= 12; $month++): ?>
+                    <option value="<?php echo $month; ?>" <?php echo ($month == $data['month']) ? 'selected' : ''; ?>>
+                        <?php echo DateTime::createFromFormat('!m', $month)->format('F'); ?>
+                    </option>
+                    <?php endfor; ?>
+                </select>
+            </div>
+            <div class="form-group col-lg-2">
+                <label for="natureoftransition">Nature of Transition</label>
+                <select class="form-control" id="natureoftransition" name="natureoftransition"
+                    onchange='this.form.submit()'>
+                    <option value="-1" <?php echo ($data['natureoftransition'] == '-1') ? 'selected' : ''; ?>>All
+                    </option>
+                    <?php foreach ($this->detsObj->getAll() as $nature): ?>
+                    <option value="<?php echo $nature['id']; ?>"
+                        <?php echo ($nature['id'] == $data['natureoftransition']) ? 'selected' : ''; ?>>
+                        <?php echo $nature['natureoftransition']; ?>
+                    </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+          <div class="form-group col-lg-2">
+    <label for="status" class="control-label">Status</label>
+    <select class="form-control" id="status" name="status" data-placeholder="Select" 
+            onchange='this.form.submit()'>
+        <option value="-1" <?php echo ($data['status'] == '-1') ? 'selected' : ''; ?>>All</option>
+        <?php foreach($status as $statu): ?>
+            <option value="<?php echo $statu['id']; ?>" 
+                <?php echo ($data['status'] == $statu['id']) ? 'selected' : ''; ?>>
+                <?php echo $statu['status']; ?>
+            </option>
+        <?php endforeach; ?>
+    </select>
+</div>
+
+
+                        
+        </form>
+        
+      
+      
+    </div>
+
+</div>
+
+<br>
+
+<div class="card-body">
+   
+        <div class="table-responsive" style="overflow-x: auto;">
+            <table class="table table-striped table-hover table-bordered" id="dataTables">
+                <thead class="table-dark">
+                    <tr>
+                         <th style="width: 30px; text-align: center;">#</th>
+                         <th  style="width: 11%; text-align: center;">Quotation No.</th>
+                        <th>Nature of Transition</th>
+                        <th>Customer Type</th>
+                        <th>Customer Details</th>
+                        <!-- <th>Country of Origin</th> -->
+                        <th>Consignment Type</th>
+                        <th>Goods and Commodities</th>
+                        <!-- <th>Port of Entry</th>  -->
+                        <th>Transportation Type</th>
+                        <th>Service Charge</th>
+                        <th style="text-center;width: 8%; " >Status</th>
+                        
+                        <?php if ($this->button(1) != "") : ?>
+                            <th class="no-sort">Action</th>
+                        <?php endif; ?>
+                    </tr>
+                </thead>
+                <tbody>
+                  <?php $sl = count($this->logics); ?>
+        <?php
+$i = 1;
+foreach ($this->logics as $customer) : 
+?>
+
+            <tr>
+               <td><?php echo $sl--; ?></td>
+                <td>
+                    <b><?php echo ($customer['quotation_no']);?></b> &nbsp;&nbsp;&nbsp;
+                    &nbsp;<?php $this->status($customer['status']);?> 
+                </td>
+                <td><?php echo $this->detsObj->getColumn($customer['natureoftransition'],'natureoftransition'); ?></td>
+                <td><?php echo $this->detObj->getColumn($customer['customer_type'],'customer_type'); ?></td>
+                <td><?php echo $this->custObj->getColumn($customer['customer_detail'],'customer_name'); ?></td>
+                <!-- <td><?php echo $this->countryObj->getColumn($customer['country_of_origin'],'country');?></td> -->
+				<td>
+				<?php 
+				$cons_array = explode(',', $customer['consignment_type']); 
+				for ($i = 0; $i < sizeof($cons_array); $i++): ?>
+					<?php echo ($cons_array[$i] != 0) 
+						? $this->consigObj->getColumn($cons_array[$i], 'consignment') 
+						: '-'; 
+					?>
+					<?php if ($i < sizeof($cons_array) - 1) echo ', '; ?>
+				<?php endfor; ?>  
+             </td>
+                <td><?php echo $this->loadObj->getColumn($customer['load_type'],'load_type'); ?>
+               <!-- <td> <?php echo $this->portObj->getColumn($customer['port_of_entry'],'port_of_entry'); ?></td> -->
+               
+                <!-- display in array with commas -->
+                <td>
+                    <?php 
+                    $trans_array = explode(',', $customer['transportation_type']); 
+                    for ($i = 0; $i < sizeof($trans_array); $i++): ?>
+                        <?php echo ($trans_array[$i] != 0) 
+                            ? $this->tranObj->getColumn($trans_array[$i], 'transportation_type') 
+                            : '-'; 
+                        ?>
+                        <?php if ($i < sizeof($trans_array) - 1) echo ', '; ?>
+                    <?php endfor; ?>
+                </td>
+                <td>
+                    <?php 
+                    $services_array = explode(',', $customer['service_charge']); 
+                    for ($i = 0; $i < sizeof($services_array); $i++): ?>
+                        <?php echo ($services_array[$i] != 0) 
+                            ? $this->servObj->getColumn($services_array[$i], 'service_charge') 
+                            : '-'; 
+                        ?>
+                        <?php if ($i < sizeof($services_array) - 1) echo ', '; ?>
+                    <?php endfor; ?>
+                </td>
+				<!-- <td class="action">
+					<div class="btn-group"> 
+						<?php if ($customer['status'] == 2 || $customer['status'] == 4 || $customer['status'] == 5): ?>
+						<a class="btn btn-xs btn-primary" href="<?php echo $this->url('logic', array('action' => 'view', 'id'=>$customer['id'])); ?>">
+							<i class="fa fa-eye"></i> 
+						</a>
+						<?php endif; ?>
+
+						<?php if ($customer['status'] == 2 || $customer['status'] == 5): ?>
+						<a class="btn btn-xs btn-success" href="<?php echo $this->url('logic', array('action' => 'editlog', 'id'=>$customer['id'])); ?>">
+							<i class="fa fa-pencil"></i> 
+						</a>
+						<?php endif; ?>
+						 
+						<?php if ($customer['status'] == 2 || $customer['status'] == 5): ?>
+						<a class="btn btn-xs btn-primary" href="<?php echo $this->url('logic', array('action' => 'updatelogic', 'id'=>$customer['id'])); ?>">
+							 Update
+						</a>
+						<?php endif; ?>
+					</div>
+				</td> -->
+                <td class="action">
+    <div class="btn-group"> 
+
+        <?php if (in_array($customer['status'], [2, 4, 5])): ?>
+        <!-- Show "View" for status 2, 4, or 5 -->
+        <a class="btn btn-xs btn-primary" href="<?php echo $this->url('logic', array('action' => 'view', 'id'=>$customer['id'])); ?>">
+            <i class="fa fa-eye"></i> 
+        </a>
+        <?php endif; ?>
+
+        <?php if ($customer['status'] == 2): ?>
+        <!-- Show "Edit" only for status 2 -->
+        <a class="btn btn-xs btn-success" href="<?php echo $this->url('logic', array('action' => 'editlog', 'id'=>$customer['id'])); ?>">
+            <i class="fa fa-pencil"></i> 
+        </a>
+
+        <!-- Show "Update" only for status 2 -->
+        <a class="btn btn-xs btn-primary" href="<?php echo $this->url('logic', array('action' => 'updatelogic', 'id'=>$customer['id'])); ?>">
+             Update
+        </a>
+        <?php endif; ?>
+
+    </div>
+</td>
+
+
+            </tr>
+            <?php endforeach; ?>
+        </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    $('#dataTables').DataTable({
+        "paging": true,
+    });
+});
+</script>

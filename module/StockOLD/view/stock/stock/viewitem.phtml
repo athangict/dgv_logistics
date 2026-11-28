@@ -1,0 +1,263 @@
+<?php
+/**
+ * View -- of Stocki/StockController/viewitem
+ */
+?>
+<?php 
+//echo "<pre>"; print_r($items);
+	foreach($this->items as $item ):
+		extract($item);
+		$item_id = $id;
+		$item_author_id = $author;
+	endforeach;
+?>
+<div class="row">
+	<div class="col-lg-12">
+		<div class="widget widget-box">
+			<div class="widget-header">
+				<h5 class="widget-title lighter smaller">
+					# Item Details:<strong>&nbsp;&nbsp;<?php echo $code; ?>&nbsp;
+					<b class="red"> | <?php echo $item_code;?> </b></strong>&nbsp;&nbsp;
+					<?php
+						 if($status==1):
+						 	$status_name = "Active";
+						 	$label = "success";
+						 else:
+						 	$status_name = "Inactive";
+						 	$label = "danger";
+						 endif;
+					 ?>
+					<span class="label label-<?php echo $label;?>">
+						&nbsp; <?php echo $status_name; ?> &nbsp;
+					</span>
+				</h5>
+				<div class="widget-toolbar hidden-xs">
+					<div class="btn-group">
+						<a class="btn btn-xs btn-danger" data-toggle="modal" data-target="#modal" href="<?php echo $this->url('acl', array('action' => 'activitylog', 'id' => "24-".$item_id)); ?>" title="View Activity Logs">
+							<i class="ace-icon fa fa-plus bigger-120" ></i>  
+						</a> 
+						<a class="btn btn-xs" id="print" title="Print">
+							<i class="ace-icon fa fa-file-pdf-o bigger-120"></i>
+						</a>
+					</div>
+				</div>
+			</div>
+			<div class="widget-body">
+				<div class="widget-main padding-24">
+					<div id="report-print">
+						<div class="row" id="convert-tb0">
+							<div class="col-lg-4" id="convert-tb1">
+								<ul class="list-unstyled spaced">
+									<li>
+										<i class="ace-icon fa fa-caret-right blue"></i>
+										Item Code : <b class="red"><?php echo $code; ?></b>
+									</li>
+									<li>
+										<i class="ace-icon fa fa-caret-right blue"></i>
+										<?php 
+											$item_group = $this->itemsubgroupObj->getColumn($item_subgroup,'item_group');
+											$item_class = $this->itemgroupObj->getColumn($item_group,'item_class');
+										?>
+										Item Class: <b class="red"><?php echo $this->itemclassObj->getColumn($item_class,'item_class'); ?></b>
+									</li>
+									<li>
+										<i class="ace-icon fa fa-caret-right blue"></i>
+										Basic UOM: <b class="red"><?php echo $this->uomObj->getColumn($uom,'description'); ?></b>
+									</li>								
+									<li>
+										<i class="ace-icon fa fa-caret-right blue"></i>
+										ELC Formula: <a href="<?php //echo $this->url('formula', array('action'=>'view', 'id'=>$elc_formula));?>"><?php //echo $this->costingFormulaObj->getColumn($elc_formula,'formula_name');?></a>
+									</li>
+									<li>
+										<i class="ace-icon fa fa-caret-right blue"></i>
+										Transportation Charge : <b class="red"><?php echo ($transportation_charge == 1)?'YES':'NO'; ?></b>
+									</li>
+									<li>
+										<i class="ace-icon fa fa-caret-right blue"></i>
+										Expiry Date : <b class="red"><?php //echo $expiry_date; ?></b>
+									</li>
+								</ul>
+							</div>
+							<div class="col-lg-4" id="convert-tb2">
+								<ul class="list-unstyled spaced">
+									<li>
+										<i class="ace-icon fa fa-caret-right blue"></i>
+										Item Name: <b class="red"><?php echo $name; ?></b>
+									</li>
+									<li>
+										<i class="ace-icon fa fa-caret-right blue"></i>
+										Item Group: <b class="red"><?php echo $this->itemgroupObj->getColumn($item_group,'item_group'); ?></b>
+									</li>
+									<li>
+										<i class="ace-icon fa fa-caret-right blue"></i>
+										Net Weight : <b class="red"><?php echo $net_weight; ?>&nbsp;&nbsp;<?php echo $this->uomObj->getColumn($scalar_uom,'description'); ?></b>
+									</li>
+									<li>
+										<i class="ace-icon fa fa-caret-right blue"></i>
+										Location Formula : <a href="<?php //echo $this->url('formula', array('action'=>'view', 'id'=>$location_formula));?>"><?php //echo $this->costingFormulaObj->getColumn($location_formula,'formula_name');?></a>
+									</li>
+									<li>
+										<i class="ace-icon fa fa-caret-right blue"></i>
+										BST : <b class="red"><?php echo $bst; ?></b>
+									</li>
+								</ul>
+							</div>
+							<div class="col-lg-4" id="convert-tb3">
+								<ul class="list-unstyled spaced">
+									<li>
+										<i class="ace-icon fa fa-caret-right blue"></i>
+										Activity : <b class="red"><?php echo $activity; ?> </b>
+									</li>
+									<li>
+										<i class="ace-icon fa fa-caret-right blue"></i>
+										Item Sub-Group: <b class="red"><?php echo $this->itemsubgroupObj->getColumn($item_subgroup,'item_subgroup'); ?></b>
+									</li>
+									<li>
+										<i class="ace-icon fa fa-caret-right blue"></i>
+										Item Valuation : <b class="red"><?php echo ($valuation==1)?"Weighted Moving Average":"First In First Out"; ?></b>
+									</li>
+									<li>
+										<i class="ace-icon fa fa-caret-right blue"></i>
+										Supplier : <b class="red"><?php //echo ($supplier == 0)?'NA':$this->partyObj->getcolumn($supplier,'name'); ?></b>
+									</li>
+									<li>
+										<i class="ace-icon fa fa-caret-right blue"></i>
+										Barcode : <b class="red"><?php echo $barcode; ?></b>
+									</li>
+								</ul>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-lg-6">
+								<h3 class="header smaller lighter green">Margin for Location Type</h3>
+								<table class="table table-striped table-bordered table-condensed">	
+									<thead>
+										<tr>
+											<th>#</th>
+											<th>Location Type</th>
+											<th>Margin</th>
+										</tr>	
+									</thead>
+									<tbody>
+										<?php $i = 1; 
+										if(sizeof($locationtypeObj->get(array('sales'=>'1'))) > 0){
+										foreach($locationtypeObj->get(array('sales'=>'1')) as $locationtype): ?>
+										<tr>
+											<td><?php echo $i++;?></td>
+											<td><?php echo $locationtype['location_type'];?></td>
+											<?php $item_margin = $this->marginsObj->getColumn(array('item'=>$item_id,'location_type'=>$locationtype['id']),'margin');
+														if($item_margin>0):
+																$m_margin = $item_margin;
+														else:
+																$m_margin = "0.00";
+														endif;?>
+											<td><?php echo $m_margin;?></td>
+										</tr>
+										<?php endforeach;
+											}else{
+										?>	
+										<tr>
+											<td colspan="3"><i>*Location Type Margin Table is Empty</i></td>
+										</tr>
+										<?php } ?>
+									</tbody>		
+								</table>								
+							</div>
+							<div class="col-lg-6" >
+								<h3 class="header smaller lighter blue">Unit of Measurement</h3>
+								<table class="table table-striped table-bordered table-condensed">	
+									<thead>
+										<tr>
+											<th>#</th>
+											<th>UOM</th>
+											<th>Conversion</th>
+											<th>Costing Uom</th>
+										</tr>
+									</thead>
+									<tbody>
+										<?php $i=1; 
+											if(sizeof($item_uoms) > 0){
+											foreach($item_uoms as $itemuom):?>
+											<tr>
+												<td><?php echo $i++;?></td>
+												<td><?php echo $itemuom['uom_code'];?></td>
+												<td><?php echo $itemuom['conversion'];?></td>
+												<td><?php echo ($itemuom['costing_uom'] == '1')?'Yes':'No';?></td>
+											</tr>
+										<?php endforeach;
+											}else{
+										?>
+											<tr>
+												<td colspan="4"><i>*Item Uom Table is Empty</i></td>
+											</tr>
+										<?php } ?>
+									</tbody>
+								</table>
+							</div>
+							<div class="row">
+								<div class="col-lg-12" >
+									<h3 class="header smaller lighter red">Re-Order Level of Location Types</h3>
+									<table class="table table-striped table-bordered table-condensed">	
+										<thead>
+											<tr>
+												<th>#</th>
+												<th>Location Types</th>
+												<th>Minimum Stock Quantity</th>
+												<th>Re-order Level</th>
+											</tr>
+										</thead>
+										<tbody>
+											<?php $i = 1; 
+												if(sizeof($locationtypeObj->get(array('sales'=>'1'))) > 0){
+												foreach($locationtypeObj->get(array('sales'=>'1')) as $locationtype): 
+												$reorder_level = $this->reordersObj->getColumn(array('item'=>$item_id,'location_type'=>$locationtype['id']),'reorder_level');
+												$min_stock_qty = $this->reordersObj->getColumn(array('item'=>$item_id,'location_type'=>$locationtype['id']),'min_stock_qty');
+												$reorder_level = ($reorder_level > 0)?$reorder_level:'0.00';
+												$min_stock_qty = ($min_stock_qty > 0)?$min_stock_qty:'0.00';
+											?>
+												<tr>
+													<td><?php echo $i++;?></td>
+													<td><?php echo $locationtype['location_type'];?></td>
+													<td><?php echo $min_stock_qty;?></td>
+													<td><?php echo $reorder_level;?></td>
+												</tr>
+											<?php endforeach;
+												}else{
+											?>
+												<tr>
+													<td colspan="5"><i>*Reorder Table of Locations is Empty</i></td>
+												</tr>
+											<?php } ?>
+										</tbody>
+									</table>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-lg-7">
+						</div>
+						<div class="col-lg-5" style="text-align: right">
+							<!--<a href="<?php //echo $this->url('stock', array('action'=>'deleteitem', 'id'=>$item_id));?>" class="btn btn-warning"> <i class="fa fa-trash"></i> Delete </a>-->
+							<a href="<?php echo $this->url('stock', array('action'=>'edititem', 'id'=>$item_id));?>" class="btn btn-info"> <i class="fa fa-pencil"></i> Edit </a>
+							<button type="button" class="btn btn-danger" onclick="javascript:history.back();" ><i class="fa fa-times"></i> Cancel </button> 
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<!--for modal -->
+<div id="modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content"> </div>
+    </div>
+</div>
+<script type="text/javascript">
+	$('#print').genpdfinvoice2({
+		content: '#report-print',
+		src:"<?php echo $this->url('pdfxls', array('action' => 'pdf'));?>",
+		orentation:"L",//L =landscape, P = potrait
+	});
+</script>

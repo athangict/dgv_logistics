@@ -1,0 +1,154 @@
+<?php
+/**
+ * 
+ * View -- of Tour/MasterController/addtransactionAction
+ * 
+ */
+  foreach($bill as $bills):
+		extract($bills);
+	endforeach;
+?>
+
+<form method="post" action="<?php echo $this->url('bill', array('action' => 'editbill')); ?>" enctype="multipart/form-data">
+<input type="hidden" name="id"  value="<?php echo $bills['id'];?>">
+	<div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+        <h4 class="modal-title"> <i class="fa fa-asterisk"></i>Edit Bill </h4>
+    </div> <!-- /modal-header -->
+    <div class="modal-body">
+		<div class="panel panel-default">                       
+			<div class="panel-body">   
+			
+                    <div  class="col-lg-3 form-group">
+                        <label for="date" class="control-label">From Date</label>
+                        <span class="block input-icon input-icon-right">
+                            <div class="date input-group" id="date" data-date="<?php echo date('Y-m-d');?>" data-date-format="yyyy-mm-dd" >
+                                <input class="form-control" name="date" id="date" type="text" value="<?php echo $bills['date']; ?>"  placeholder="Choose date"  required>
+                                <span class="input-group-addon add-on"><i class="fa fa-calendar"></i></span>
+                            </div>
+                    </span>
+                    </div>
+                    <div class="form-group col-lg-3">
+                        <label class="control-label" for="note">Location</label>
+                        <select class="form-control chosen-widget" id="location" name="location" data-placeholder="Select" required >
+                        <option value=""></option>
+                        <?php 
+                            foreach ($regions as $region):
+                        ?>
+                            <optgroup label="<?php echo $region['region'];?>">
+                                    <?php  
+                                            // retrive locations under the above region ID
+                                            $locations = $locationObj->get(array('region'=>$region['id']));
+                                            foreach($userlocation as $user_loc);
+                                            foreach ($locations as $location):
+                                            $selected_act =($location['id']==$user_loc['admin_location'])?'selected':'';
+                                        ?>
+                                        <option value="<?php echo $location['id']; ?>"<?php echo ($location['id']==$bills['location'])?'selected':'';?>> 
+                                        <?php echo $location['location']; ?>
+                                        </option>
+                                        <?php 
+                                            endforeach;
+                                        ?>
+                                </optgroup>
+                        <?php 
+                            endforeach;
+                        ?>
+                    </select>
+                </div>
+					<div class="form-group col-lg-3">
+                            <label for="client" class="control-label">Client Name</label>
+                            <select class="form-control" id="client" name="client" data-placeholder="Select" required>
+                                <option value=""></option>
+                                <?php 
+                                        foreach ($cliente as $clients):
+                                        ?>
+                                <option value="<?php echo $clients['id'];?>"<?php echo ($clients['id']==$bills['client'])?'selected':'';?>> 
+                                    <?php echo $clients['name'];?>
+                                </option>
+                                <?php
+                                        endforeach;
+                                        ?>
+                            </select>
+                        </div>
+					<!-- <div class="form-group col-lg-3">
+                        <label for="acchn" class="control-label">Account type</label>
+                            <select multiple="multiple" class="form-control" name="acchn[]" id="acchn" data-placeholder="Select" required>
+                                <option value=""></option><?php 
+                                   // foreach($accn as $accns):?>
+                                    <option value="<?php //echo $accns['id'];?>">
+                                        <?php //echo $accns['account'];?>
+                                    </option>
+                                <?php// endforeach;?>	
+                            </select>
+                        </div>  -->
+        
+                        <div class="form-group col-lg-3">
+                        <label for="quotation_no" class="control-label">Quotation Number</label>
+                            <select class="form-control" name="quotation_no" id="quotation_no" data-placeholder="Select" required>
+                                <!-- Option for 'Any' -->
+                                <option value="0">Any</option>
+
+                                <!-- Loop through all quotes and generate options -->
+                                <?php foreach($quote as $qns): ?>
+                                    <option value="<?php echo $qns['quotation_no']; ?>"
+                                        <?php echo ($qns['quotation_no'] == $bills['quotation_no']) ? 'selected' : ''; ?>>
+                                        <?php 
+                                            echo "DGV/QT/" . date("Y") . "/" . $qns['quotation_no'];
+                                        ?>
+                                    </option>
+                                <?php endforeach; ?>  
+                            </select>
+
+                        </div> 
+						<div class="form-group col-lg-3">
+							<label for="consignment_type" class="control-label">Consignment type</label>
+							<select multiple="multiple" class="form-control" name="consignment_type[]" id="consignment_type" data-placeholder="Select" required>
+								<option value=""></option>
+								<?php 
+								$consignment_array = explode(',', $bills['consignment_type']);
+								foreach ($consignment as $consignments): ?>
+									<option value="<?php echo $consignments['id']; ?>" <?php echo (in_array($consignments['id'], $consignment_array)) ? 'selected' : ''; ?>>
+										<?php echo $consignments['consignment']; ?>
+									</option>
+								<?php endforeach; ?>    
+							</select>
+						</div>
+
+						 
+						<div class="form-group col-lg-3">
+								<label class="control-label" for="note">Number of Containers: </label>
+                                <input id="noc" name="noc" class="form-control" data-placeholder="" value="<?php echo $bills['noc']; ?>">
+						</div>
+                        <div class="form-group col-lg-3">
+								<label class="control-label" for="note">BL NO: </label>
+                                <input id="bl" name="bl" class="form-control" data-placeholder="" value="<?php echo $bills['bl']; ?>">
+						</div>
+				</div>
+			</div>
+		</div>
+    </div> <!-- /modal-body -->
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-success"><i class="fa fa-check"></i> Save </button>
+        <button type="button" class="btn btn-warning" data-dismiss="modal" ><i class="fa fa-times"></i> Cancel </button> 
+    </div>  
+</form>
+<script>
+	$('document').ready(function(){
+        $('#date').datepicker();
+		$('form select').chosen();
+		$('form').formValidation({
+			excluded: ':disabled',
+			message: 'Please enter a value.',
+			fields: {
+				activity_type_name: {
+					validators: {
+						notEmpty: {
+							message: 'This field is required'
+						},
+					
+					}
+				},
+			}
+		});
+	});
+</script>

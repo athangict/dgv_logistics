@@ -1,0 +1,294 @@
+<?php
+	/**
+	 * 
+	 * Add 
+	**/
+	$this->headTitle($this->title);
+?>
+<div class="row">
+	<div class="col-lg-12">
+		<div class="widget widget-box">
+			<div class="widget-header">
+				<h5 class="widget-title lighter smaller">
+					<i class="fa fa-pencil"></i>&nbsp;Add&nbsp;&nbsp;
+				</h5>
+			</div><!-- end of widget-header -->
+			<div class="widget-body">
+				<div class="widget-main">
+					<form id="#form" method="post" action="<?php echo $this->url('logic', array('action' => 'addcusdetails')); ?>"  enctype="multipart/form-data" >    
+						<div class="space-12"></div>
+						<div class="row">
+						<input type="hidden" name="cust" id="cust" value="<?php echo $cus_id;?>" />
+							<div class="col-lg-12">
+								<table class="table table-striped table-condensed" id="opening_details" style="border-top:2px solid #ddd;">
+									<thead>
+										<tr>
+											<th>Transportation</th>	
+											<th>Number of Vehicle</th>
+											<th>Rate</th>
+											<th></th>
+										</tr>
+									</thead>
+		<!--**********************************************------------*********** CONTROLLER UNDER SCRIPT ************************************-->
+									<tbody>
+										<tr> 
+											<td>
+												<div class="form-group">
+												<select class="form-control ace" name="transportation_type[]" id="transportation_type" data-placeholder="Select" required>
+													<option value=""></option>
+													<!-- this code is used for pulling the particular data from add employee     -->
+													<?php foreach ($trans as $transs);
+														 $trans_array = explode(',', $transs['transportation_type']);
+														 for ($i = 0; $i < sizeof($trans_array); $i++): ?>
+														<option value="<?php echo $trans_array[$i]; ?>"
+															<?php echo ($trans_array[$i] == $cus_id) ? 'selected' : ''; ?>>
+															<?php echo $this->tranObj->getColumn($trans_array[$i], 'transportation_type'); ?>
+														</option>
+													<?php
+													endfor;
+												// endforeach; ?>
+												</select>
+
+												</div>
+											</td>
+											<td><div class="form-group"><input type="text" name="quantity[]" id="quantity" class="form-control" required></div></td>
+											<td><div class="form-group"><input type="text" name="rate[]" id="rate" class="form-control" value="0.00" required></div></td>
+											<td></td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+						</div>
+						<div class="space-12"></div>
+						<div class="row">
+							<div class="col-lg-12">
+							   <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> &nbsp; Save Details</button>
+							</div>
+						</div>	
+					</form>    
+				</div> 
+			</div>   
+      	</div>
+    </div>   
+</div>	
+					
+<script type="text/javascript">                                                          
+$(function() {
+	$('#batch_date').datepicker(); 	
+	$('#issue_date').datepicker(); 	
+	$('#batch_date').on('changeDate',function(){
+		$('form').formValidation('revalidateField', $(this).attr('id'));
+	});	
+
+	/** Table **/
+	var tr_id =0;
+	var parentObj = $('#opening_details');
+	parentObj.wrap("<div style='overflow-x:scroll;margin-bottom:5px;'> </div>");
+	parentObj.find("tbody tr").each(function(){
+		$(this).attr('id',++tr_id);			
+		$(this).find('div.chosen-search input').each(function(){
+			$(this).addClass('ch-search');
+		});
+		$(this).find('div.chosen-container .chosen-drop').each(function(){
+			$(this).css({'position':'relative'});
+		});
+		$(this).find(':input').not('input.ch-search').each(function(){
+			var old_id = $(this).attr('id');
+			var new_id=(old_id.lastIndexOf('-') > 0)? old_id.substr(0, old_id.lastIndexOf('-')): old_id;
+			$(this).attr('id',new_id+'-'+tr_id);
+			$(this).addClass('tr-'+new_id);
+			//$('form').formValidation('addField', $(this));
+		});
+		$(this).find('select.tr-transportation_type').each(function(){
+			$(this).bind('change', function(){
+				var id = $(this).closest('tr').attr('id');
+				var cur_val = $(this).val();
+				
+				var cur_obj = $('#transportation_type-'+id).closest('tr');
+				$(document).find('select.tr-transportation_type').not('#transportation_type-'+id).each(function(){
+					if(cur_val == $(this).val()){
+						opening_reset(cur_obj);
+					}
+				});
+			});
+		});
+		opening_delbtn(parentObj);
+	});
+	if($('#addRow').length == 0){
+		var addbutton = "<div class='row'><div class='col-lg-12'><a value='Add' id='addRow' class='pull-right btn btn-success btn-xs' ><i class='fa fa-plus'></i> Add Row</a>&nbsp;&nbsp;&nbsp;&nbsp;</div></div>";
+		parentObj.parent().parent().parent().append(addbutton);
+	};		
+	$("#addRow").click(function(){
+		opening_addrow(parentObj);			     
+	});	
+});
+function opening_addrow(obj){
+	var lastRow = obj.find("tbody tr:last").attr('id');
+	var tmplt_row = obj.find("tbody tr:last").clone(true);
+	clone = tmplt_row.clone();
+	clone.find('div.chosen-container').each(function(){
+		$(this).remove();
+	});
+	clone.attr('id',++lastRow);
+	clone.find(':input').each(function(){
+		var old_id = $(this).attr('id');
+		var new_id=(old_id.lastIndexOf('-') > 0)? old_id.substr(0, old_id.lastIndexOf('-')): old_id;
+		$(this).attr('id',new_id+'-'+lastRow);
+		$(this).addClass('tr-'+new_id);
+		//$('form').formValidation('addField', $(this));
+	});
+	$('#'+obj.attr('id')+' tbody').append(clone);
+	opening_reset(clone);	        
+	$('form select').chosen();//{ allow_single_deselect: true }
+	clone.find('div.chosen-container .chosen-drop').each(function(){
+		$(this).css({'position':'relative'});
+	});
+	clone.find('div.chosen-search input').each(function(){
+		$(this).addClass('ch-search');
+	});
+	clone.find('select.tr-transportation_type').each(function(){
+		$(this).bind('change', function(){
+			var id = $(this).closest('tr').attr('id');
+			var cur_val = $(this).val();
+			var cur_obj = $('#transportation_type-'+id).closest('tr');
+			$(document).find('select.tr-transportation_type').not('#transportation_type-'+id).each(function(){
+				if(cur_val == $(this).val()){
+					opening_reset(cur_obj);
+				}
+			});
+		});
+	});
+	opening_delbtn(obj);
+};	
+function opening_delbtn(obj){
+	if(obj.find("tbody tr").length > 1){
+		delBtn = "<a value='Delete' class='btn btn-warning btn-xs delRow' style='margin-top:5px;' ><i class='fa fa-times'></i></a>";
+		obj.find("tbody tr").each(function(){
+			$(this).find("td:last").html(delBtn);			
+		});
+		obj.find("td a.delRow").each(function(){
+			$(this).click(function(){opening_delrow($(this).closest('tr'));});	
+		});
+	}else{
+		delBtn = "<a value='Delete' class='btn btn-warning btn-xs resetRow' style='margin-top:5px;' ><i class='fa fa-refresh'></i></a>";
+		obj.find("tbody tr").each(function(){
+			$(this).find("td:last").html(delBtn);
+		});
+		obj.find("td a.resetRow").each(function(){
+			$(this).click(function(){opening_reset($(this).closest('tr'));});	
+		});
+	}		
+};	
+function opening_delrow(obj){
+	obj.find(':input[data-fv-field]').each(function() {
+		//$('form').formValidation('removeField', $(this));
+	});	
+	var tr_length = obj.parent().find('tr').length;
+	var tbody = obj.parent();
+	obj.closest("tr").remove();	
+	if(tr_length == 2){
+		var delBtn = "<a value='Delete' class='btn btn-warning btn-xs resetRow' style='margin-top:5px;' ><i class='fa fa-refresh'></i></a>";
+		tbody.find('tr td:last').html(delBtn);
+		tbody.find('tr td:last a.resetRow').each(function(){
+			$(this).click(function(){opening_reset($(this).closest("tr"));});
+		});
+	}
+}	
+function opening_reset(obj){
+	var id = obj.attr('id');
+	$('#quantity-'+id).val('');
+	$('#selling_price-'+id).val('0.00');
+	$('#transportation_type-'+id).val('selectedIndex',0).trigger('chosen:updated');
+	obj.find(':input:hidden').each(function(){$(this).val('');});
+	obj.find(':input[data-fv-field]').each(function() {
+		//$('form').formValidation('resetField',$(this));
+	});
+}
+	
+const fv = FormValidation.formValidation(document.getElementById('#form'), {
+	fields: {
+		'batch_date': {
+			validators: {
+				notEmpty: {
+					message: 'Please select batch date.'
+				}
+			}
+		},
+		'transportation_type': {
+			validators: {
+				notEmpty: {
+					message: 'Please select main transportation_type.'
+				}
+			}
+		},
+	
+		'location[]': {
+			validators: {
+				notEmpty: {
+					message: 'Please select location.'
+				}
+			}
+		},
+	},
+	plugins: {
+		trigger: new FormValidation.plugins.Trigger(),
+		bootstrap3: new FormValidation.plugins.Bootstrap3(),
+		submitButton: new FormValidation.plugins.SubmitButton(),
+		defaultSubmit: new FormValidation.plugins.DefaultSubmit(),
+	},
+}).on('core.element.validated', function (e) {
+	if (e.valid) {
+		$('div#'+ e.field.replace('[]','') +'_chosen').removeClass('is-invalid');
+		$('div#'+ e.field.replace('[]','') +'_chosen').addClass('is-valid');
+	} else {
+		$('div#'+ e.field.replace('[]','') +'_chosen').removeClass('is-valid');
+		$('div#'+ e.field.replace('[]','') +'_chosen').addClass('is-invalid');
+	}
+});
+</script>
+<!-- controller 	public function addcusdetailsAction() -->
+    <!-- {	
+		$this->init();
+		//echo '<pre>';print_r( $this->_id);exit;
+		
+		if($this->getRequest()->isPost()){
+		$form = $this->getRequest()->getPost();	
+		$transportation = (sizeof($form['transportation_type'])<1)?array('0'):$form['transportation_type'];
+		$transportation_type = implode(',',$transportation);
+		$transportation= $form['transportation_type'];
+		$quantity= $form['quantity'];
+		$rate= $form['rate'];
+			for($i=0; $i<=sizeof($transportation);$i++){
+				$data = array(
+					'customer_order' 		=>$form['cust'],
+					'quantity'	     		=> $form['quantity'][$i],
+				    // 'transportation_type'	=> $form['transportation_type'][$i],
+					'transportation_type'            => $transportation_type[$i],
+					'rate'	                => $form['rate'][$i],
+					'remark'	                => $form['remark'],
+					'author' 	  	        => $this->_author,
+					'created'	  	        => $this->_created,		   
+				);
+			//   echo '<pre>';print_r($data);exit;
+			 $result = $this->getDefinedTable(Logic\CustomerDetailsTable::class)->save($data);
+			}; 
+			if($result > 0): 
+				$this->flashMessenger()->addMessage("success^ Successfully Added");
+				 return $this->redirect()->toRoute('logic', array('action'=>'view', 'id' =>$data['customer_order']));
+			else:
+				$this->flashMessenger()->addMessage("error^ Failed to add hotel category");
+				return $this->redirect()->toRoute('logic', array('action'=>'view', 'id' => $this->_id));
+			endif;
+		}
+	
+		return new ViewModel( array(
+			'cus_id' => $this->_id,
+			'trans' =>$this->getDefinedTable(Logic\LogisdetailsTable::class)->get($this->_id),
+			'charges'      => $this->getDefinedTable(Logic\CustomerDetailsTable::class)->get(array('customer_order' => $this->_id)),
+			'tranObj' => $this->getDefinedTable(Logic\TransportationsTable::class),
+			'cus_id' => $this->_id,
+			// 'dzo' => $this->getDefinedTable(Logic\EmployeeTable::class)->get($this->_id),
+			'charges'      => $this->getDefinedTable(Logic\CustomerDetailsTable::class)->get(array('customer_order' => $this->_id)),
+			
+	));
+} -->

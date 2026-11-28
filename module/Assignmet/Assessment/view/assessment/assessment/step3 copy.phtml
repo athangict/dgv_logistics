@@ -1,0 +1,292 @@
+<?php 
+/**
+ * View -- of Protection/ProtectionController/step3Action
+ */
+	$this->headTitle($this->title);
+?>
+<?php foreach ($application as $row);
+?>
+
+
+<div class="page-body">
+	<div class="container-xl">
+		<div class="row row-cards">
+			<div class="col-12">
+				<div class="card">
+					<div id="wizard" class="swMain">
+						<?php echo $this->partial('assessment/assessment/stepper.phtml', array('active' => 'step3','id'=> $row['id'],'step' => '3','maxstep'=> $row['maxstep']));?>
+					</div>
+					<div class="card-body">
+					  <table class="table table-sm table-bordered card-table text-wrap fs-5" >
+							<tbody>
+                    <tr>
+                        <th class="table-secondary fw-bold text-end" style="width: 25%;">Application No:</th>
+                        <td><strong><?php echo $row['application_no']; ?></strong></td>
+                    </tr>
+                    <tr>
+                        <th class="table-secondary fw-bold text-end" style="width: 25%;">Work Category:</th>
+                        <td><?php echo (empty($row['category'])) ? "<i>-Not Available-</i>" : $row['category']; ?></td>
+                    </tr>
+                    <tr>
+                        <th class="table-secondary fw-bold text-end" style="width: 25%;">Date:</th>
+                        <td><?php echo (empty($row['date'])) ? "<i>-Not Available-</i>" : $row['date']; ?></td>
+                    </tr>
+                           
+               </tbody>
+						</table>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="row row-cards">
+			<div class="col-12">
+				<div class="card">
+				    <div class="card-header">
+					</div>
+					<div class="card-body">
+						<?php echo $this->partial('partial/attachment.phtml', array('process' => '1307', 'process_id'=> $row['id'], 'applicationNO'=>$row['application_no'], 'login_id' =>$login_id));?>
+					</div>
+                        <div class="btn-list" style="padding-left:20px">
+                            <?php echo $this->button(6,$row['id'],'','3040');?>
+                        </div>
+					<div class="table-responsive">
+						<table class="table card-table table-vcenter text-nowrap datatable" id="dataTables">
+							<thead>
+								<tr>
+							
+									<th>Employee</th>
+									<th>Status</th>	
+                                    <th>Remarks</th>							
+									<?php if($this->button(1)!=""):?>
+										<th class='no-sort'>Action</th>
+									<?php endif; ?>
+								</tr>
+							</thead>
+							<tbody>
+							<?php foreach ($attendence as $row):?>
+								<tr>
+							
+                                   
+									<td><?php echo $row['attendance_employee']; ?></td>
+									<td><?php echo $row['attendance_status']; ?></td>
+                                    <td><?php echo $row['remarks']; ?></td>
+							
+									<?php if($this->button(1)!=""):?>
+									<td><?php echo $this->button(6,$row['id'],'','3041');
+										endif;?></td>
+								</tr>
+							<?php endforeach; ?>
+							</tbody>
+						</table>
+					</div>
+					<div class="card-footer d-flex">
+						<div class="col-auto ms-auto d-print-none">
+							<div class="btn-list">
+								<a href="<?php echo $this->url('q',array('action' => 'step2','id'=>$row['id']));?>" class="btn  btn-white">
+									Back
+								</a>
+								<a href="<?php echo $this->url('q',array('action' => 'step4','id'=>$row['id']));?>" class="btn btn-white">
+									Next &nbsp;
+								</a>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<div class="modal fade" id="modal" tabindex="-1" role="dialog" aria-hidden="true">
+	<div class="modal-dialog modal-lg" role="document">
+		<div class="modal-content">
+		</div><!-- /.modal-content -->
+	</div><!-- /.modal-dialog -->
+</div><!-- /.modal -->
+<style>
+
+.card-footer .btn-white {
+    padding: 6px 14px;  
+    font-size: 15px;     
+    border-radius: 4px;  
+}
+
+.card-footer .btn-white:hover {
+    padding: 6px 14px;  
+background-color:blue  
+}
+
+       .btn {
+        padding: 4px 12px; 
+        border-radius: 4px; 
+        font-size: 12px; 
+        font-weight: 600;
+        transition: background-color 0.3s;
+    }
+
+    .btn-primary,
+    .btn-outline-primary {
+        border: 1px solid #007bff;
+        background-color: #007bff;
+        color: white;
+    }
+
+    .btn-primary:hover,
+    .btn-outline-primary:hover {
+        background-color: #0056b3;
+        border-color: #0056b3;
+    }
+
+    .btn-outline-primary {
+        background-color: transparent;
+        color: #007bff;
+    }
+
+    .btn-outline-primary:hover {
+        background-color: #007bff;
+        color: white;
+    }
+    /* ---------------------------------------------------------------------- */
+    /*  Form Wizard */
+    /* ---------------------------------------------------------------------- */
+    .swMain > ul {
+        display: table;
+        list-style: none;
+        padding: 10px 0;
+        position: relative;
+        width: 100%;
+        background: #f7f7f8;
+        border-radius: 5px;
+    }
+
+    .swMain > ul li {
+        display: table-cell;
+        text-align: center;
+        width: 1%;
+    }
+
+    .swMain > ul li > a:before {
+        border-top: 4px solid #c8c7cc;
+        content: "";
+        display: block;
+        font-size: 0;
+        height: 1px;
+        overflow: hidden;
+        position: relative;
+        top: 21px;
+        width: 100%;
+        z-index: 1;
+    }
+
+    .swMain > ul li:first-child > a:before {
+        left: 50%;
+        max-width: 51%;
+    }
+
+    .swMain > ul li:last-child > a:before {
+        max-width: 50%;
+        width: 50%;
+    }
+
+    .swMain > ul li > a.selected:before,
+    .swMain li > a.done:before {
+        border-color: #007AFF;
+    }
+
+    .swMain > ul .stepNumber {
+        background-color: #ffffff;
+        border: 5px solid #c8c7cc;
+        border-radius: 100%;
+        color: #546474;
+        display: inline-block;
+        font-size: 15px;
+        height: 40px;
+        line-height: 30px;
+        position: relative;
+        text-align: center;
+        width: 40px;
+        z-index: 2;
+    }
+
+    .swMain > ul li > a.selected .stepNumber {
+        border-color: #007AFF;
+    }
+
+    .swMain ul li > a.done .stepNumber,
+    .swMain > ul li:last-child > a.selected .stepNumber {
+        border-color: #007AFF;
+        background-color: #007AFF;
+        color: #fff;
+        text-indent: -9999px;
+    }
+
+    .swMain ul li > a.done .stepNumber:before,
+    .swMain > ul li:last-child > a.selected .stepNumber:before {
+        content: "\ea5e";
+        display: inline;
+        float: right;
+        font-family: "tabler-icons";
+        font-weight: 900;
+        font-size: 20px;
+        height: auto;
+        text-shadow: none;
+        margin-right: 5px;
+        text-indent: 0;
+    }
+
+    .swMain ul li > a.done.wait .stepNumber {
+        background-color: #F6F6F6 !important;
+        color: #CCCCCC !important;
+        text-indent: -0px !important;
+    }
+
+    .swMain ul li > a.done.wait .stepNumber:before {
+        content: "" !important;
+    }
+    .swMain > ul li .stepDesc {
+        color: #8e8e93;
+        display: block;
+        font-size: 14px;
+        margin-top: 4px;
+        max-width: 100%;
+        table-layout: fixed;
+        text-align: center;
+        word-wrap: break-word;
+        z-index: 104;
+    }
+
+    .swMain > ul li > a.selected .stepDesc,
+    .swMain li > a.done .stepDesc {
+        color: #2B3D53;
+    }
+
+    .swMain > ul li > a:hover {
+        text-decoration: none;
+    }
+
+    .swMain > ul li > a.disabled {
+        cursor: default;
+    }
+
+    .swMain .progress {
+        margin-bottom: 30px;
+    }
+
+    .swMain .stepContainer {
+        height: auto !important;
+    }
+
+    .swMain .loader {
+        display: none;
+    }
+
+    .swMain [class^="button"],
+    .swMain [class*=" button"] {
+        display: none;
+    }
+
+    .swMain .close {
+        display: none;
+    }
+</style>

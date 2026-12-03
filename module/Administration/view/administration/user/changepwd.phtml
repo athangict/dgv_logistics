@@ -5,11 +5,11 @@
  */
 $this->headTitle($this->title);
 ?>
-<?php foreach($users as $row);?>
+<?php $row = !empty($users) ? reset($users) : null;?>
 <form id="#form" method="post" action="<?php echo $this->url('user', array('action' =>'changepwd')); ?>"  enctype="multipart/form-data" >                  
 	<div class="modal-header">
 		<button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-		<h4 class="modal-title"> <i class="ace-icon fa fa-lock"></i> <?php echo $this->title.": ".$row['name']; ?></h4>
+		<h4 class="modal-title"><i class="ace-icon fa fa-lock"></i> <?php echo $this->title . ": " . ($row['name'] ?? ''); ?> </h4>
     </div>  <!-- /modal-header -->
     <div class="modal-body">  
 		<div class="panel panel-default">
